@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { HeartPulse, Sparkles, Loader, RefreshCw, ChevronDown, ChevronUp, Users, ShieldAlert, Target, ClipboardCheck, MessageCircle, Share2, Copy, Check, Download, X, AlertTriangle } from 'lucide-react';
 import { db } from '../firebase';
 import { apiPost } from '../utils/apiClient';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { assessClass, buildAnonymizedProfile, deanonymizeText, fixNameJosa, CASEL } from '../utils/studentSignals';
 import { seoulGradeLabel, standardByCode } from '../utils/seoulSel';
 import { moralByCode, moralLevelLabel } from '../utils/moralCurriculum';
@@ -133,11 +133,13 @@ const CustomPrescription = ({ studentsData, teacherProfile, focusStudentId }) =>
 
       setPrescriptions(prev => ({ ...prev, [student.id]: restored }));
       try {
-        await updateDoc(doc(db, 'students', student.id), {
+        // 교사 전용 문서에 저장 (학생 세션은 읽을 수 없음)
+        await setDoc(doc(db, 'teacherNotes', student.id), {
+          classCode: student.classCode,
           aiPrescriptionData: restored,
           aiPrescription: prescriptionToText(restored),
           aiPrescriptionAt: restored.generatedAt,
-        });
+        }, { merge: true });
       } catch (err) { console.error('처방 저장 실패:', err); }
     } catch (error) {
       console.error(error);

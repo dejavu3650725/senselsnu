@@ -3,7 +3,8 @@ import { Send, Smile, ArrowLeft, Frown, Meh } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import StudentTutorial from '../components/StudentTutorial';
 import { db } from '../firebase';
-import { collection, addDoc, updateDoc, doc, arrayUnion, serverTimestamp, getDocs, getDoc, query, where } from 'firebase/firestore';
+import { collection, updateDoc, doc, arrayUnion, serverTimestamp, getDocs, getDoc, setDoc, query, where, writeBatch } from 'firebase/firestore';
+import { keyId, nameKey, isValidRealName, INDEX_VERSION } from '../utils/classIndex';
 import { apiPost, ensureStudentSession } from '../utils/apiClient';
 import { seoulGradeLabel } from '../utils/seoulSel';
 import { skillsForLevel, areaOfSkill, monthlySkillCounts, badgeFor, defaultMission, missionById, weekKey, dayKey } from '../utils/growth';
@@ -106,6 +107,8 @@ const StudentDashboard = () => {
   const limitReached = dailyLimit > 0 && turnsToday >= dailyLimit;
   // 학급 친구 닉네임 명단 (LLM이 문맥 추론으로 공식 닉네임에 매핑할 수 있도록 전달)
   const [roster, setRoster] = useState([]);
+  const [rosterMembers, setRosterMembers] = useState([]); // [{n: 닉네임, r: 이름}] — 지목 이름 맞추기용 (기록 없음)
+  const [classIndexReady, setClassIndexReady] = useState(true); // 교사 대시보드가 이름 연결표를 만들었는지
 
   // 스크롤 자동 내리기
   const scrollToBottom = () => {
@@ -133,6 +136,7 @@ const StudentDashboard = () => {
         // 1) 새 구조: classes/{학급코드} → 담당 교사 문서에서 설정 로드 (다중 학급 지원)
         const classSnap = await getDoc(doc(db, 'classes', studentClassCode));
         if (classSnap.exists() && classSnap.data().mission) setClassMission(classSnap.data().mission);
+        if (classSnap.exists()) setClassIndexReady(Number(classSnap.data().indexVersion || 0) >= INDEX_VERSION);
         if (classSnap.exists() && classSnap.data().teacherUid) {
           const tSnap = await getDoc(doc(db, 'teachers', classSnap.data().teacherUid));
           if (tSnap.exists()) teacherData = tSnap.data();
@@ -161,38 +165,37 @@ const StudentDashboard = () => {
         console.error("Failed to fetch chatbot settings", error);
       }
 
-      // 학급 닉네임 명단 로드 (실명 제외, 닉네임만)
-      try {
-        const rq = query(collection(db, 'students'), where('classCode', '==', studentClassCode));
-        const rSnap = await getDocs(rq);
-        const nicks = [];
-        rSnap.forEach(d => {
-          const nick = d.data().nickname;
-          if (nick) nicks.push(nick);
-        });
-        setRoster([...new Set(nicks)].slice(0, 60));
-      } catch (error) {
-        console.error("Failed to fetch class roster", error);
-      }
+      // 학급 명단 로드 — 학생은 급우 문서를 읽을 수 없고, 명단(닉네임·이름)만 읽는다
+      await loadRoster();
     };
     fetchChatbotSettings();
   }, [studentClassCode]);
 
+  const loadRoster = async () => {
+    try {
+      const snap = await getDoc(doc(db, 'rosters', studentClassCode));
+      const members = snap.exists() && Array.isArray(snap.data().members) ? snap.data().members : [];
+      setRosterMembers(members);
+      setRoster([...new Set(members.map(m => m && m.n).filter(Boolean))].slice(0, 60));
+      return members;
+    } catch (error) {
+      console.error('Failed to fetch class roster', error);
+      return [];
+    }
+  };
+
   // 실명 입력 시 기존 데이터 확인해서 닉네임 자동 완성
   const checkExistingStudent = async () => {
     if (!realName.trim() || !studentClassCode) return;
+    if (!isValidRealName(realName)) return;
     try {
-      const q = query(
-        collection(db, 'students'), 
-        where('classCode', '==', studentClassCode), 
-        where('realName', '==', realName)
-      );
-      const querySnapshot = await getDocs(q);
-      if (!querySnapshot.empty) {
-        const userData = querySnapshot.docs[0].data();
-        if (userData.nickname) setNickname(userData.nickname);
-        if (userData.avatar) setAvatar(userData.avatar);
-        if (userData.gender) setGender(userData.gender);
+      // 이름 연결표의 내 칸 하나만 확인 (급우 문서는 읽지 않는다)
+      const ks = await getDoc(doc(db, 'studentKeys', keyId(studentClassCode, realName)));
+      if (ks.exists()) {
+        const k = ks.data();
+        if (k.nickname) setNickname(k.nickname);
+        if (k.avatar) setAvatar(k.avatar);
+        if (k.gender) setGender(k.gender);
       }
     } catch (error) {
       console.error("Failed to check existing student", error);
@@ -221,6 +224,11 @@ const StudentDashboard = () => {
     }
     const nickErr = validateNickname(nickname);
     if (nickErr) { setSetupError(nickErr); return; }
+    if (!isValidRealName(realName)) { setSetupError('이름은 30자 이내로, 빗금(/) 없이 적어 주세요.'); return; }
+    if (!classIndexReady) {
+      setSetupError('선생님이 센셀 선생님 화면을 한 번 열어 주셔야 들어올 수 있어요. (새 보안 업데이트 준비 중)');
+      return;
+    }
     
     setIsLoading(true);
     setSetupError('');
@@ -230,17 +238,18 @@ const StudentDashboard = () => {
         setTimeout(() => reject(new Error("응답 시간 초과. 데이터베이스 규칙을 확인해주세요.")), 5000)
       );
 
-      // 1. 기존 실명이 있는지 검색 (같은 학급 내에서만)
-      const q = query(
-        collection(db, 'students'), 
-        where('classCode', '==', studentClassCode), 
-        where('realName', '==', realName)
-      );
-      const querySnapshot = await Promise.race([getDocs(q), timeoutPromise]);
+      // 1. 이름 연결표에서 내 칸 확인 (같은 학급 내에서만, 급우 문서는 읽지 않는다)
+      const session = await ensureStudentSession(studentClassCode);
+      const sessionRef = doc(db, 'studentSessions', session.uid);
+      const keyRef = doc(db, 'studentKeys', keyId(studentClassCode, realName));
+      const keySnap = await Promise.race([getDoc(keyRef), timeoutPromise]);
 
-      if (!querySnapshot.empty) {
-        // 기존 유저 (복원)
-        const userDoc = querySnapshot.docs[0];
+      if (keySnap.exists()) {
+        // 기존 유저 (복원): 세션을 이 학생 문서에 연결해야 규칙상 읽을 수 있다
+        const sid = keySnap.data().studentId;
+        await setDoc(sessionRef, { classCode: studentClassCode, studentId: sid, nameKey: nameKey(realName), updatedAt: serverTimestamp() }, { merge: true });
+        const userDoc = await getDoc(doc(db, 'students', sid));
+        if (!userDoc.exists()) throw new Error('기록을 찾을 수 없어요. 선생님께 말씀해 주세요.');
         const userData = userDoc.data();
         setStudentDocId(userDoc.id);
         
@@ -290,8 +299,10 @@ const StudentDashboard = () => {
         setMessages([...pastMessages, welcomeMsg]);
         
       } else {
-        // 신규 유저 (생성)
-        const newDocRef = await addDoc(collection(db, 'students'), {
+        // 신규 유저 (생성): 학생 문서 + 이름 연결표 칸 + 세션 연결을 한 번에 (이미 같은 이름이 있으면 전부 실패)
+        const newDocRef = doc(collection(db, 'students'));
+        const batch = writeBatch(db);
+        batch.set(newDocRef, {
           realName: realName,
           nickname: nickname,
           mood: mood,
@@ -306,6 +317,9 @@ const StudentDashboard = () => {
           lonelySignals: [], // 외로움 신호 발생 시각 목록
           sessionDates: [new Date().toISOString().slice(0, 10)] // 대화한 날짜 (원문 미보관 시에도 누적 대화 일수 계산용)
         });
+        batch.set(keyRef, { classCode: studentClassCode, studentId: newDocRef.id, nickname, avatar, gender });
+        batch.set(sessionRef, { classCode: studentClassCode, studentId: newDocRef.id, nameKey: nameKey(realName), updatedAt: serverTimestamp() }, { merge: true });
+        await batch.commit();
         
         setStudentDocId(newDocRef.id);
         const oq0 = pickOpening(1, mood, false);
@@ -317,6 +331,14 @@ const StudentDashboard = () => {
             ? `안녕, ${nickname}. 나는 네 이야기를 들어주는 나무야. 오늘은 마음이 힘든 날이구나. 무슨 일이 있었는지 편하게 말해 줄래?`
             : `안녕, ${nickname}! 나는 네 이야기를 들어주는 나무야. 오늘 기분이 '${mood}'이구나. 먼저 하나만 물어볼게 — ${oq0}` 
         }]);
+      }
+
+      // 명단에 내 닉네임 추가 (챗봇이 친구들의 말에서 나를 알아보도록; 교사 화면이 열리면 정리됨)
+      const me = { n: nickname, r: realName.trim() };
+      if (!rosterMembers.some(m => m && m.n === me.n && m.r === me.r)) {
+        try {
+          await setDoc(doc(db, 'rosters', studentClassCode), { classCode: studentClassCode, members: arrayUnion(me), updatedAt: serverTimestamp() }, { merge: true });
+        } catch (e) { console.warn('roster add skipped', e); }
       }
 
       // 화면 전환
@@ -439,15 +461,9 @@ const StudentDashboard = () => {
       let conflictNicknames = [];
 
       if (nominationMatch || conflictMatches.length > 0) {
-        // 현재 학급의 학생 목록 불러와서 퍼지 매칭
-        const allStudents = [];
-        try {
-          const q = query(collection(db, 'students'), where('classCode', '==', studentClassCode));
-          const querySnapshot = await getDocs(q);
-          querySnapshot.forEach(doc => allStudents.push(doc.data()));
-        } catch (e) {
-          console.error('학생 목록 조회 에러:', e);
-        }
+        // 학급 명단(닉네임·이름만)으로 퍼지 매칭 — 급우 기록은 읽지 않는다
+        const members = (await loadRoster()) || rosterMembers;
+        const allStudents = members.filter(Boolean).map(m => ({ nickname: m.n, realName: m.r }));
 
         // 한글 음절 → 초성 변환 ("정민" → "ㅈㅁ")
         const CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];

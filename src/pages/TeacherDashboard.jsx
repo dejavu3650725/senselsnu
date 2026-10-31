@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Sociogram from '../components/Sociogram';
@@ -23,7 +23,8 @@ import TodayFeed from '../components/TodayFeed';
 import AnnualPlan from '../components/AnnualPlan';
 import CounselLog from '../components/CounselLog';
 import { db, auth } from '../firebase';
-import { collection, onSnapshot, query, orderBy, where, doc, getDoc, updateDoc, arrayUnion } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, where, doc, getDoc, updateDoc, setDoc, arrayUnion } from 'firebase/firestore';
+import { syncClassIndex, TEACHER_NOTE_FIELDS } from '../utils/classIndex';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Check, Users, Settings, FileSignature, Copy, X, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -33,7 +34,16 @@ const TeacherDashboard = () => {
   const [tourOpen, setTourOpen] = useState(false);
   const [isChatbotModalOpen, setIsChatbotModalOpen] = useState(false);
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
-  const [studentsData, setStudentsData] = useState([]);
+  const [rawStudents, setRawStudents] = useState([]);   // students 문서 원본 (학생 본인 기록)
+  const [teacherNotes, setTeacherNotes] = useState({});  // teacherNotes (교사 전용: 처방·알림 조치) — 학생은 못 읽음
+  const [classLoaded, setClassLoaded] = useState(false);
+  // 화면 컴포넌트는 지금처럼 한 객체로 쓴다 (s.aiPrescriptionData, s.alertActions 등)
+  const studentsData = useMemo(() => rawStudents.map(s => {
+    const n = teacherNotes[s.id];
+    if (!n) return s;
+    const { classCode: _c, ...rest } = n; // eslint-disable-line no-unused-vars
+    return { ...s, ...rest };
+  }), [rawStudents, teacherNotes]);
   const [teacherProfile, setTeacherProfile] = useState({ teacherName: '', className: '' });
   const [activeClass, setActiveClass] = useState(null); // 현재 입장한 학급 정보 (다중 학급)
   const [currentUser, setCurrentUser] = useState(null);
@@ -53,7 +63,8 @@ const TeacherDashboard = () => {
     if (!currentClassCode) return;
     getDoc(doc(db, 'classes', currentClassCode))
       .then(snap => { if (snap.exists()) setActiveClass(snap.data()); })
-      .catch(err => console.error('Failed to load class info:', err));
+      .catch(err => console.error('Failed to load class info:', err))
+      .finally(() => setClassLoaded(true));
   }, [currentClassCode]);
 
   useEffect(() => {
@@ -77,7 +88,7 @@ const TeacherDashboard = () => {
       querySnapshot.forEach((doc) => {
         students.push({ id: doc.id, ...doc.data() });
       });
-      setStudentsData(students);
+      setRawStudents(students);
       // 원문 저장 기능 제거(2026.9): 예전에 남은 대화 원문은 담임이 열람할 수 없도록 조용히 비운다 (신호·알림·처방은 유지)
       const stale = students.filter(s => Array.isArray(s.messages) && s.messages.length > 0);
       if (stale.length && !window.__senselPurging) {
@@ -88,8 +99,45 @@ const TeacherDashboard = () => {
       console.error("Error fetching students: ", error);
     });
 
-    return () => unsubscribe();
+    // 교사 전용 기록 (처방·알림 확인·조치 메모)
+    const unsubNotes = onSnapshot(query(collection(db, 'teacherNotes'), where('classCode', '==', currentClassCode)), (snap) => {
+      const m = {}; snap.forEach(d => { m[d.id] = d.data(); }); setTeacherNotes(m);
+    }, (error) => console.error('Error fetching teacher notes: ', error));
+
+    return () => { unsubscribe(); unsubNotes(); };
   }, [currentClassCode]);
+
+  // 학생 이름 연결표·챗봇 명단 맞추기 + 학생 문서에 남은 교사 전용 필드 이전 (학생 명단이 바뀔 때마다, 2초 모아서)
+  // 대화 한 턴마다(lastActive) 돌지 않도록, 연결표에 영향을 주는 값이 바뀔 때만 동기화한다
+  const syncingRef = useRef(false);
+  const lastSyncSigRef = useRef('');
+  const [indexError, setIndexError] = useState('');
+  const indexSig = useMemo(() => JSON.stringify(rawStudents.map(s => [
+    s.id, s.realName || '', s.nickname || '', s.avatar || '', s.gender || '',
+    TEACHER_NOTE_FIELDS.filter(f => s[f] !== undefined).join(','),
+  ]).sort()), [rawStudents]);
+  useEffect(() => {
+    if (!currentClassCode || !classLoaded || !currentUser) return;
+    const sig = `${currentClassCode}|${indexSig}`;
+    if (sig === lastSyncSigRef.current) return;
+    const t = setTimeout(async () => {
+      if (syncingRef.current) return;
+      syncingRef.current = true;
+      try {
+        await syncClassIndex(currentClassCode, rawStudents, teacherNotes, activeClass || {});
+        lastSyncSigRef.current = sig;
+        setIndexError('');
+        if (activeClass && !activeClass.indexVersion) setActiveClass(prev => ({ ...(prev || {}), indexVersion: 1 }));
+      } catch (e) {
+        console.error('학급 연결표 동기화 실패 (보안 규칙 게시 여부 확인):', e);
+        setIndexError(e?.code === 'permission-denied'
+          ? 'Firebase 콘솔에 새 보안 규칙이 게시되지 않았습니다. 규칙을 게시한 뒤 이 화면을 새로고침해야 학생이 들어올 수 있어요.'
+          : `학생 입장 준비 중 오류가 났습니다 (${e?.code || e?.message || '알 수 없음'}). 새로고침해 보세요.`);
+      }
+      finally { syncingRef.current = false; }
+    }, 2000);
+    return () => clearTimeout(t);
+  }, [currentClassCode, classLoaded, currentUser, indexSig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!currentUser) return;
@@ -146,7 +194,7 @@ const TeacherDashboard = () => {
       const upd = { alertsAckedAt: new Date().toISOString() };
       // 조치 기록: '알고도 방치'가 아니라 '알고 조치'했다는 근거가 남는다 (메모가 비어 있어도 확인 시각은 기록)
       upd.alertActions = arrayUnion({ alertTimestamp: alertTimestamp || null, ackedAt: upd.alertsAckedAt, note: note || '(메모 없음) 확인함' });
-      await updateDoc(doc(db, 'students', studentId), upd);
+      await setDoc(doc(db, 'teacherNotes', studentId), { classCode: currentClassCode, ...upd }, { merge: true });
       setAckNotes(prev => ({ ...prev, [studentId]: '' }));
     } catch (error) {
       console.error('Failed to acknowledge alert:', error);
@@ -185,6 +233,11 @@ const TeacherDashboard = () => {
         />
         
         <div className="dashboard-content">
+          {indexError && (
+            <div role="alert" style={{ marginBottom: '16px', background: '#fffaf0', border: '1px solid #dd6b20', borderRadius: '12px', padding: '12px 16px', color: '#9c4221', fontSize: '0.9rem', lineHeight: 1.5 }}>
+              ⚠️ {indexError}
+            </div>
+          )}
           {/* 🚨 긴급 알림(Red Alert) 배너 - 어떤 메뉴에서든 최상단 표시 */}
           {urgentAlerts.length > 0 && (
             <div style={{ marginBottom: '20px', background: '#fff5f5', border: '2px solid #e53e3e', borderRadius: '16px', padding: '16px 20px', boxShadow: '0 4px 16px rgba(229, 62, 62, 0.25)', animation: 'pulse-ring 2s infinite' }}>

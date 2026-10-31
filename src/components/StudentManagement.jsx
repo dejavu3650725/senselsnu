@@ -171,6 +171,7 @@ const StudentManagement = ({ studentsData, classCode }) => {
     if (window.confirm(`${studentName} 학생을 정말 삭제하시겠습니까? (관련 대화 내역도 모두 삭제됩니다)`)) {
       try {
         await deleteDoc(doc(db, 'students', studentId));
+        await deleteDoc(doc(db, 'teacherNotes', studentId)).catch(() => {}); // 처방·조치 기록도 함께 (이름 연결표는 대시보드가 정리)
         alert('삭제되었습니다.');
       } catch (error) {
         console.error('Error deleting student:', error);

@@ -4,9 +4,10 @@ import { Shield, Plus, LogIn, Trash2, MessageCircle, HeartHandshake, Sparkles, P
 import { db, auth } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import {
-  doc, getDoc, setDoc, collection, query, where, getDocs, addDoc, deleteDoc, serverTimestamp
+  doc, getDoc, setDoc, collection, query, where, getDocs, addDoc, deleteDoc, updateDoc, serverTimestamp
 } from 'firebase/firestore';
 import { DEMO_CLASS_CODE, DEMO_CLASS_NAME, LEGACY_DEMO_CODES, generateDemoStudents, generateDemoClassExtras } from '../data/demoStudents';
+import { purgeClassIndex, syncClassIndex } from '../utils/classIndex';
 
 /**
  * 학급 관리: 한 교사가 여러 학급을 만들고 선택해서 입장하는 화면
@@ -201,6 +202,7 @@ const TeacherSetup = () => {
     for (const d of sSnap.docs) await deleteDoc(doc(db, 'students', d.id)).catch(() => {});
     await deleteDoc(doc(db, 'seatingCharts', code)).catch(() => {});
     await deleteDoc(doc(db, 'classBoards', code)).catch(() => {});
+    await purgeClassIndex(code); // 이름 연결표·명단·교사 전용 기록
     for (const col of ['classReports', 'familyFeedback', 'consents']) {
       try {
         const snap = await getDocs(query(collection(db, col), where('classCode', '==', code)));
@@ -241,6 +243,10 @@ const TeacherSetup = () => {
       for (const f of extras.feedback) await addDoc(collection(db, 'familyFeedback'), f);
       for (const c of extras.consents) await addDoc(collection(db, 'consents'), c);
     } catch (e) { console.warn('demo extras skipped', e); }
+    try { // 이름 연결표·명단 (학생 입장용)
+      const fresh = await getDocs(query(collection(db, 'students'), where('classCode', '==', DEMO_CLASS_CODE)));
+      await syncClassIndex(DEMO_CLASS_CODE, fresh.docs.map(d => ({ id: d.id, ...d.data() })), {}, {});
+    } catch (e) { console.warn('demo index skipped', e); }
     setDemoWorking('');
   };
 
@@ -279,6 +285,15 @@ const TeacherSetup = () => {
     }
   };
 
+  const moveClassCodeInPlace = async (col, oldCode, newCode) => {
+    const snap = await getDocs(query(collection(db, col), where('classCode', '==', oldCode)));
+    let n = 0;
+    for (const d of snap.docs) {
+      await updateDoc(doc(db, col, d.id), { classCode: newCode });
+      n++; setEditProgress(`${col} 옮기는 중… (${n}/${snap.size})`);
+    }
+  };
+
   const runEditClass = async () => {
     const cls = editTarget; if (!cls) return;
     const name = editName.trim(); const code = editCode.trim();
@@ -299,7 +314,10 @@ const TeacherSetup = () => {
         setEditProgress('새 학급 문서 만드는 중…');
         await setDoc(doc(db, 'classes', code), { ...base, classCode: code, className: name, teacherUid: user.uid, isDemo: false, updatedAt: serverTimestamp() });
         // 2) 부속 문서 이동
-        await migrateCollection('students', oldCode, code);
+        // 학생 문서와 교사 전용 기록은 문서 ID를 그대로 두고 학급 코드만 바꾼다 (처방·조치 기록 연결 유지)
+        await moveClassCodeInPlace('students', oldCode, code);
+        await moveClassCodeInPlace('teacherNotes', oldCode, code);
+        await purgeClassIndex(oldCode); // 옛 코드의 연결표·명단 (새 코드는 대시보드가 다시 만든다)
         await migrateCollection('consents', oldCode, code);
         await migrateCollection('familyFeedback', oldCode, code);
         await migrateCollection('classReports', oldCode, code, (id) => id.replace(new RegExp('^' + oldCode + '_'), code + '_'));

@@ -5,7 +5,7 @@
  */
 import { auth, db } from '../firebase';
 import { signInAnonymously, onAuthStateChanged } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 
 const waitForAuth = () => new Promise(resolve => {
   if (auth.currentUser) return resolve(auth.currentUser);
@@ -44,10 +44,14 @@ export const ensureStudentSession = async (classCode) => {
     user = cred.user;
   }
   if (classCode) {
-    await setDoc(doc(db, 'studentSessions', user.uid), {
-      classCode,
-      updatedAt: serverTimestamp(),
-    }, { merge: true });
+    // 같은 학급이면 다시 쓰지 않는다 (이미 연결된 학생 문서 ID를 지키기 위해).
+    // 다른 학급이면 학생 문서 연결을 끊고 새 학급으로 바꾼다 — 규칙은 이 문서로 '본인 문서'를 판단한다.
+    const ref = doc(db, 'studentSessions', user.uid);
+    let cur = null;
+    try { const snap = await getDoc(ref); cur = snap.exists() ? snap.data() : null; } catch { cur = null; }
+    if (!cur || cur.classCode !== classCode) {
+      await setDoc(ref, { classCode, studentId: null, nameKey: null, updatedAt: serverTimestamp() });
+    }
   }
   return user;
 };
