@@ -13,6 +13,7 @@
 
 import { selData } from '../src/data/selData.js';
 import { verifyRequest } from './_auth.js';
+import { lintPrescription, incidentPhrasesFrom } from '../src/utils/prescriptionSafety.js';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const FW = require('../src/data/selFramework.json'); // 교육부 한국형 사회정서교육 프레임워크 색인 (1차 로직)
@@ -125,6 +126,11 @@ F. 차별화: [이미 다른 학생에게 제안된 전략]과 제목·핵심 �
 G. 안전 최우선: 긴급 위기 신호(학교폭력·자해·가정 위험 등)가 있으면 첫 번째 실천은 반드시 당일 안전 확인 면담이며, 전문기관(Wee클래스/Wee센터, 학교폭력 사안 처리 절차, 보호자) 연계 기준을 escalation에 명시한다.
 H. 문체: 동료 베테랑 교사가 조언하듯 따뜻하고 전문적인 존댓말. 학생을 지칭할 때는 제공된 익명 ID(S1 등)를 그대로 사용한다(화면에서 실명으로 자동 복원됨). 익명 ID 바로 뒤에는 조사를 하나만 붙이고(예: S1이/가, S1을/를 중 하나) 'S1 학생'처럼 명사를 덧붙여도 좋다.
 I. 역량 명칭은 반드시 다음 6개 중에서만 쓴다: ${COMP_NAMES.join(' / ')}
+J. 비밀 보장을 약속하지 않는다: 교사 대사(script)와 방법(how)에 "비밀을 지켜 줄게", "아무에게도 말하지 않을게", "무슨 말을 해도 절대 화내지 않을게" 같은 약속을 넣지 않는다. 위기 사안은 학교폭력 사안 처리·아동보호 절차에 따라 공유될 수 있기 때문이다. 대신 "네 이야기는 소중하게 들을게. 다만 너나 친구가 다칠 수 있는 일이면 너를 지키는 데 꼭 필요한 어른하고만 나눌게"처럼 정직하게 말한다. 잘못한 행동에 교사가 단호했던 적이 있다면 "그 행동은 안 되지만 선생님은 너를 아끼는 마음은 그대로야"처럼 행동과 사람을 분리해 관계를 회복하는 말을 쓴다.
+K. 개인 사안을 학급 전체 활동의 주제로 쓰지 않는다: 이 학생의 사건(절도·피해 호소·위기 신호의 구체 내용)을 아침 조회·학급 회의·토론·학급 약속 만들기 등 전체 활동에서 언급하거나 그 직후에 겨냥해 다루지 않는다. 목격한 학생이 있으면 누구 이야기인지 드러나 공개 지적이 된다. 학급 전체 활동은 사건과 무관한 일반 주제로만 제안하고, 개인 사안은 개별 면담·보호자·지원 인력 장면에서만 다룬다.
+L. 신호의 방향을 구분한다: 위기 알림 사유는 '피해 호소'일 수도, 학생 자신의 행동 고백(예: 내가 훔치려 했다)일 수도, 다른 학생을 향한 위협성 발언일 수도 있다. 학생 발화를 읽고 방향을 구분해 summary에 쓰며, 본인 행동이면 '피해'로 쓰지 않는다. 본인 행동에는 낙인 없이 책임·회복(돌려주기, 사과, 다음 선택) 중심으로 처방한다.
+M. 일방 지목은 상대의 동의가 아니다: 이 학생이 지목했지만 상대는 지목하지 않은 친구를 짝·멘토로 고정 배정하지 않는다. 상대 학생에게 부담이 가지 않는 구조(돌아가며 하는 모둠 역할, 짧고 구조화된 협력 과제, 여러 명 중 선택)를 제안하고, 상대 학생의 의사를 먼저 살피라고 쓴다.
+N. 교사 메모에 특수교육대상·통합학급·행동 지원 같은 말이 있으면: 특수교사와의 협의(개별화교육지원팀), 행동의 기능(관심·소속·회피·충동) 관찰 기록, 긍정적 행동지원 관점을 actions 또는 escalation에 포함한다.
 `;
 
 const buildProfileText = (p) => {
@@ -263,29 +269,44 @@ export default async function handler(req, res) {
       },
     };
 
-    const response = await fetch(aiEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-    });
+    const callModel = async (body) => {
+      const response = await fetch(aiEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        console.error('Gemini API Response Error:', response.status, errText);
+        return { error: `Gemini API 호출 실패 (상태 ${response.status})` };
+      }
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      let out = null;
+      try { out = JSON.parse(text); } catch {
+        const m = text.match(/\{[\s\S]*\}/);
+        if (m) { try { out = JSON.parse(m[0]); } catch { out = null; } }
+      }
+      if (!out || !Array.isArray(out.actions)) { console.error('처방 파싱 실패:', text.slice(0, 300)); return { error: 'AI 응답을 해석할 수 없습니다. 다시 시도해주세요.' }; }
+      return { parsed: out };
+    };
 
-    if (!response.ok) {
-      const errText = await response.text().catch(() => '');
-      console.error('Gemini API Response Error:', response.status, errText);
-      return res.status(500).json({ error: `Gemini API 호출 실패 (상태 ${response.status})` });
-    }
+    const first = await callModel(requestBody);
+    if (first.error) return res.status(500).json({ error: first.error });
+    let parsed = first.parsed;
 
-    const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    let parsed = null;
-    try { parsed = JSON.parse(text); } catch {
-      const m = text.match(/\{[\s\S]*\}/);
-      if (m) { try { parsed = JSON.parse(m[0]); } catch { parsed = null; } }
+    // 안전 점검(원칙 J·K): 비밀 보장 약속 / 개인 사안의 학급 공개 → 한 번만 고쳐 쓰게 한다
+    const incidents = incidentPhrasesFrom([...(profile.alerts || []).map(a => a?.reason), ...(profile.signals || []).map(sg => sg?.detail)]);
+    const countFlags = (pp) => Object.values(lintPrescription(pp, incidents)).reduce((n, f) => n + f.length, 0);
+    const flagsFirst = lintPrescription(parsed, incidents);
+    if (Object.keys(flagsFirst).length) {
+      const issues = Object.entries(flagsFirst).map(([i, fl]) => `- 실천 ${Number(i) + 1}: ${fl.map(f => f.message).join(' ')}`).join('\n');
+      const retryBody = { ...requestBody, contents: [{ role: 'user', parts: [{ text: `${userText}\n\n[직전 초안에서 고칠 점 — 원칙 J·K 위반]\n${issues}\n위 문제를 고친 전체 처방 JSON을 다시 출력하라.` }] }] };
+      const second = await callModel(retryBody);
+      if (second.parsed && countFlags(second.parsed) < countFlags(parsed)) parsed = second.parsed;
     }
-    if (!parsed || !Array.isArray(parsed.actions)) {
-      console.error('처방 파싱 실패:', text.slice(0, 300));
-      return res.status(500).json({ error: 'AI 응답을 해석할 수 없습니다. 다시 시도해주세요.' });
-    }
+    const flagsFinal = lintPrescription(parsed, incidents);
+    parsed.actions.forEach((a, i) => { if (a && flagsFinal[i]) a.safetyFlags = flagsFinal[i]; });
 
     // 성취기준 코드 검증: 제공 목록에 없는 코드는 제거
     const validCodes = new Set(seoulStandardsFor(gradeLabel, []).map(s => s.code));
