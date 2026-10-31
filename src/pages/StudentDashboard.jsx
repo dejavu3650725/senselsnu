@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import StudentTutorial from '../components/StudentTutorial';
 import { db } from '../firebase';
 import { collection, updateDoc, doc, arrayUnion, serverTimestamp, getDocs, getDoc, setDoc, query, where, writeBatch } from 'firebase/firestore';
-import { keyId, nameKey, isValidRealName, INDEX_VERSION } from '../utils/classIndex';
+import { keyId, keySuffix, nameKey, normalizePin, isValidRealName, INDEX_VERSION } from '../utils/classIndex';
 import { apiPost, ensureStudentSession } from '../utils/apiClient';
 import { seoulGradeLabel } from '../utils/seoulSel';
 import { skillsForLevel, areaOfSkill, monthlySkillCounts, badgeFor, defaultMission, missionById, weekKey, dayKey } from '../utils/growth';
@@ -57,6 +57,8 @@ const StudentDashboard = () => {
   
   // 로그인(설정) 관련 상태
   const [realName, setRealName] = useState('');
+  const [pin, setPin] = useState('');                    // 학생 PIN (학급이 PIN을 켰을 때만)
+  const [pinRequired, setPinRequired] = useState(false);
   const [nickname, setNickname] = useState('');
   const [gender, setGender] = useState('');
   const [mood, setMood] = useState('보통');
@@ -137,6 +139,7 @@ const StudentDashboard = () => {
         const classSnap = await getDoc(doc(db, 'classes', studentClassCode));
         if (classSnap.exists() && classSnap.data().mission) setClassMission(classSnap.data().mission);
         if (classSnap.exists()) setClassIndexReady(Number(classSnap.data().indexVersion || 0) >= INDEX_VERSION);
+        if (classSnap.exists()) setPinRequired(classSnap.data().pinRequired === true);
         if (classSnap.exists() && classSnap.data().teacherUid) {
           const tSnap = await getDoc(doc(db, 'teachers', classSnap.data().teacherUid));
           if (tSnap.exists()) teacherData = tSnap.data();
@@ -188,9 +191,10 @@ const StudentDashboard = () => {
   const checkExistingStudent = async () => {
     if (!realName.trim() || !studentClassCode) return;
     if (!isValidRealName(realName)) return;
+    if (pinRequired && normalizePin(pin).length !== 4) return; // PIN 학급: 이름+PIN이 맞을 때만 미리 채움
     try {
       // 이름 연결표의 내 칸 하나만 확인 (급우 문서는 읽지 않는다)
-      const ks = await getDoc(doc(db, 'studentKeys', keyId(studentClassCode, realName)));
+      const ks = await getDoc(doc(db, 'studentKeys', keyId(studentClassCode, realName, pinRequired ? normalizePin(pin) : '')));
       if (ks.exists()) {
         const k = ks.data();
         if (k.nickname) setNickname(k.nickname);
@@ -225,6 +229,11 @@ const StudentDashboard = () => {
     const nickErr = validateNickname(nickname);
     if (nickErr) { setSetupError(nickErr); return; }
     if (!isValidRealName(realName)) { setSetupError('이름은 30자 이내로, 빗금(/) 없이 적어 주세요.'); return; }
+    const lockUntil = (() => { try { return Number(localStorage.getItem('sensel-pin-lock') || 0); } catch { return 0; } })();
+    if (pinRequired && Date.now() < lockUntil) {
+      setSetupError(`여러 번 틀려서 잠깐 쉬어요. ${Math.ceil((lockUntil - Date.now()) / 1000)}초 뒤에 다시 해 줘.`);
+      return;
+    }
     if (!classIndexReady) {
       setSetupError('선생님이 센셀 선생님 화면을 한 번 열어 주셔야 들어올 수 있어요. (새 보안 업데이트 준비 중)');
       return;
@@ -241,15 +250,46 @@ const StudentDashboard = () => {
       // 1. 이름 연결표에서 내 칸 확인 (같은 학급 내에서만, 급우 문서는 읽지 않는다)
       const session = await ensureStudentSession(studentClassCode);
       const sessionRef = doc(db, 'studentSessions', session.uid);
-      const keyRef = doc(db, 'studentKeys', keyId(studentClassCode, realName));
-      const keySnap = await Promise.race([getDoc(keyRef), timeoutPromise]);
+      const usePin = pinRequired ? normalizePin(pin) : '';
+      const keyRef = doc(db, 'studentKeys', keyId(studentClassCode, realName, usePin));
 
-      if (keySnap.exists()) {
-        // 기존 유저 (복원): 세션을 이 학생 문서에 연결해야 규칙상 읽을 수 있다
-        const sid = keySnap.data().studentId;
-        await setDoc(sessionRef, { classCode: studentClassCode, studentId: sid, nameKey: nameKey(realName), updatedAt: serverTimestamp() }, { merge: true });
-        const userDoc = await getDoc(doc(db, 'students', sid));
-        if (!userDoc.exists()) throw new Error('기록을 찾을 수 없어요. 선생님께 말씀해 주세요.');
+      // 1-1. 이 기기로 같은 이름으로 들어온 적이 있으면 (세션에 연결이 남아 있으면) PIN 없이 이어 간다
+      let userDoc = null;
+      try {
+        const ss = await getDoc(sessionRef);
+        const sd = ss.exists() ? ss.data() : {};
+        const nk = nameKey(realName);
+        if (sd.classCode === studentClassCode && sd.studentId && (sd.nameKey === nk || String(sd.nameKey || '').startsWith(`${nk}__`))) {
+          const d = await getDoc(doc(db, 'students', sd.studentId));
+          if (d.exists()) userDoc = d;
+        }
+      } catch { userDoc = null; }
+
+      // 1-2. 아니면 연결표에서 내 칸 확인 (PIN 학급은 이름+PIN)
+      let keySnap = null;
+      if (!userDoc) {
+        if (pinRequired && usePin.length !== 4) { setSetupError('선생님께 받은 4자리 PIN을 넣어 줘.'); setIsLoading(false); return; }
+        keySnap = await Promise.race([getDoc(keyRef), timeoutPromise]);
+        if (keySnap.exists()) {
+          // 세션을 이 학생 문서에 연결해야 규칙상 읽을 수 있다
+          const sid = keySnap.data().studentId;
+          await setDoc(sessionRef, { classCode: studentClassCode, studentId: sid, nameKey: keySuffix(realName, usePin), updatedAt: serverTimestamp() }, { merge: true });
+          userDoc = await getDoc(doc(db, 'students', sid));
+          if (!userDoc.exists()) throw new Error('기록을 찾을 수 없어요. 선생님께 말씀해 주세요.');
+        } else if (pinRequired) {
+          // PIN 학급: 스스로 새로 등록할 수 없다. 틀린 횟수 제한 (5번 → 1분)
+          let fails = 0;
+          try { fails = Number(sessionStorage.getItem('sensel-pin-fails') || 0) + 1; sessionStorage.setItem('sensel-pin-fails', String(fails)); } catch { /* 무시 */ }
+          if (fails >= 5) { try { localStorage.setItem('sensel-pin-lock', String(Date.now() + 60000)); sessionStorage.setItem('sensel-pin-fails', '0'); } catch { /* 무시 */ } }
+          setSetupError('이름이나 PIN이 맞지 않아. 다시 확인하고, 모르겠으면 선생님께 물어봐 줘.');
+          setIsLoading(false);
+          return;
+        }
+      }
+      try { sessionStorage.removeItem('sensel-pin-fails'); } catch { /* 무시 */ }
+
+      if (userDoc) {
+        // 기존 유저 (복원)
         const userData = userDoc.data();
         setStudentDocId(userDoc.id);
         
@@ -318,7 +358,7 @@ const StudentDashboard = () => {
           sessionDates: [new Date().toISOString().slice(0, 10)] // 대화한 날짜 (원문 미보관 시에도 누적 대화 일수 계산용)
         });
         batch.set(keyRef, { classCode: studentClassCode, studentId: newDocRef.id, nickname, avatar, gender });
-        batch.set(sessionRef, { classCode: studentClassCode, studentId: newDocRef.id, nameKey: nameKey(realName), updatedAt: serverTimestamp() }, { merge: true });
+        batch.set(sessionRef, { classCode: studentClassCode, studentId: newDocRef.id, nameKey: keySuffix(realName, ''), updatedAt: serverTimestamp() }, { merge: true });
         await batch.commit();
         
         setStudentDocId(newDocRef.id);
@@ -603,6 +643,23 @@ const StudentDashboard = () => {
               style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none' }}
             />
           </div>
+          {pinRequired && (
+            <div style={{ marginBottom: '16px', textAlign: 'left' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>내 PIN (숫자 4자리)</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={4}
+                value={pin}
+                onChange={e => setPin(normalizePin(e.target.value))}
+                onBlur={checkExistingStudent}
+                placeholder="선생님께 받은 카드의 숫자"
+                style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1.2rem', letterSpacing: '6px', outline: 'none' }}
+              />
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px' }}>이 크롬북으로 들어온 적이 있으면 비워 둬도 돼. PIN은 친구에게 알려 주지 마.</div>
+            </div>
+          )}
 
           <div style={{ marginBottom: '20px', textAlign: 'left' }}>
             <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>사용할 닉네임</label>

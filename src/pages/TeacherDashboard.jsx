@@ -112,32 +112,48 @@ const TeacherDashboard = () => {
   const syncingRef = useRef(false);
   const lastSyncSigRef = useRef('');
   const [indexError, setIndexError] = useState('');
-  const indexSig = useMemo(() => JSON.stringify(rawStudents.map(s => [
+  const [syncNudge, setSyncNudge] = useState(0);
+  const latestSigRef = useRef('');
+  const indexErrorRef = useRef(false);
+  const pinRequired = activeClass?.pinRequired === true;
+  const indexSig = useMemo(() => JSON.stringify([pinRequired, ...rawStudents.map(s => [
     s.id, s.realName || '', s.nickname || '', s.avatar || '', s.gender || '',
     TEACHER_NOTE_FIELDS.filter(f => s[f] !== undefined).join(','),
-  ]).sort()), [rawStudents]);
+    teacherNotes[s.id]?.pin || '',
+  ]).sort()]), [rawStudents, teacherNotes, pinRequired]);
+
+  // 학생 PIN 켜기/끄기 (켜면 대시보드 동기화가 PIN 발급·연결표 교체를 한다. 끄면 이름만으로 다시 들어올 수 있다)
+  const handleTogglePin = async (next) => {
+    await setDoc(doc(db, 'classes', currentClassCode), { pinRequired: next }, { merge: true });
+    setActiveClass(prev => ({ ...(prev || {}), pinRequired: next }));
+  };
   useEffect(() => {
     if (!currentClassCode || !classLoaded || !currentUser) return;
     const sig = `${currentClassCode}|${indexSig}`;
+    latestSigRef.current = sig;
     if (sig === lastSyncSigRef.current) return;
     const t = setTimeout(async () => {
-      if (syncingRef.current) return;
+      if (syncingRef.current) { setSyncNudge(n => n + 1); return; } // 진행 중이면 끝난 뒤 다시
       syncingRef.current = true;
       try {
         await syncClassIndex(currentClassCode, rawStudents, teacherNotes, activeClass || {});
         lastSyncSigRef.current = sig;
-        setIndexError('');
+        setIndexError(''); indexErrorRef.current = false;
         if (activeClass && !activeClass.indexVersion) setActiveClass(prev => ({ ...(prev || {}), indexVersion: 1 }));
       } catch (e) {
         console.error('학급 연결표 동기화 실패 (보안 규칙 게시 여부 확인):', e);
+        indexErrorRef.current = true;
         setIndexError(e?.code === 'permission-denied'
           ? 'Firebase 콘솔에 새 보안 규칙이 게시되지 않았습니다. 규칙을 게시한 뒤 이 화면을 새로고침해야 학생이 들어올 수 있어요.'
           : `학생 입장 준비 중 오류가 났습니다 (${e?.code || e?.message || '알 수 없음'}). 새로고침해 보세요.`);
       }
-      finally { syncingRef.current = false; }
+      finally {
+        syncingRef.current = false;
+        if (latestSigRef.current !== lastSyncSigRef.current && !indexErrorRef.current) setSyncNudge(n => n + 1);
+      }
     }, 2000);
     return () => clearTimeout(t);
-  }, [currentClassCode, classLoaded, currentUser, indexSig]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentClassCode, classLoaded, currentUser, indexSig, syncNudge]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!currentUser) return;
@@ -355,7 +371,7 @@ const TeacherDashboard = () => {
 
           {activeMenu === '학급 분석' && <ClassAnalysis studentsData={studentsData} />}
           {activeMenu === '맞춤 처방' && <CustomPrescription studentsData={studentsData} teacherProfile={teacherProfile} focusStudentId={focusStudentId} />}
-          {activeMenu === '학생 관리' && <StudentManagement studentsData={studentsData} classCode={currentClassCode} />}
+          {activeMenu === '학생 관리' && <StudentManagement studentsData={studentsData} classCode={currentClassCode} pinRequired={pinRequired} onTogglePin={handleTogglePin} className={activeClass?.className || teacherProfile.className} />}
           {activeMenu === '자리 배치' && <SeatingChart studentsData={studentsData} classCode={currentClassCode} classLabel={activeClass?.className || teacherProfile.className} teacherProfile={teacherProfile} />}
           {activeMenu === '관계 신호' && <RelationshipWatch studentsData={studentsData} teacherProfile={teacherProfile} />}
           {activeMenu === '연간 계획' && <AnnualPlan studentsData={studentsData} teacherProfile={teacherProfile} classCode={currentClassCode} classLabel={activeClass?.className || teacherProfile.className} />}

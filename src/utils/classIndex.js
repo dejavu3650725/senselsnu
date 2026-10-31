@@ -10,6 +10,12 @@
  *  - rosters/{학급}            챗봇 이름 맞추기용 명단(닉네임·이름만). 기록은 없다.
  *  - studentSessions/{uid}    익명 세션 ↔ 학급 ↔ 학생 문서 ID. 규칙은 이 연결로 '본인'을 판단한다.
  *
+ * 학생 PIN (선택, classes.pinRequired)
+ *  - 꺼져 있으면 연결표 칸 = {학급}__{이름} (예전과 같음)
+ *  - 켜면 칸 = {학급}__{이름}__{PIN}. 학생은 칸 ID를 정확히 알아야 get 할 수 있고 목록은 못 보므로, 이름만 알아서는 들어갈 수 없다.
+ *    PIN은 teacherNotes.pin(교사 전용)에만 저장된다. 켜진 학급은 학생이 스스로 새 문서를 만들 수 없다(규칙).
+ *  - 이미 이 기기로 들어온 적 있는 학생은 세션에 연결이 남아 있어 PIN 없이 이어진다.
+ *
  * 교사 대시보드가 열릴 때 syncClassIndex 가 연결표·명단을 맞추고, 학생 문서에 남은 옛 교사 전용 필드를 teacherNotes 로 옮긴다.
  */
 import { db } from '../firebase';
@@ -22,7 +28,14 @@ export const TEACHER_NOTE_FIELDS = ['aiPrescription', 'aiPrescriptionData', 'aiP
 
 /** 보안 규칙의 realName.replace(' ', '') 와 같은 규칙 (공백만 제거) */
 export const nameKey = (realName) => String(realName || '').replace(/ /g, '');
-export const keyId = (classCode, realName) => `${classCode}__${nameKey(realName)}`;
+export const keySuffix = (realName, pin) => (pin ? `${nameKey(realName)}__${pin}` : nameKey(realName));
+export const keyId = (classCode, realName, pin) => `${classCode}__${keySuffix(realName, pin)}`;
+export const normalizePin = (v) => String(v || '').replace(/[^0-9]/g, '').slice(0, 4);
+export const makePin = () => {
+  const a = new Uint32Array(1);
+  (globalThis.crypto || window.crypto).getRandomValues(a);
+  return String(a[0] % 10000).padStart(4, '0');
+};
 export const isValidRealName = (realName) => {
   const k = nameKey(realName);
   return k.length > 0 && String(realName).trim().length <= 30 && !/[/\t\n\r]/.test(String(realName));
@@ -73,8 +86,25 @@ export const syncClassIndex = async (classCode, students, notesById = {}, classD
   if (!classCode) return { changed: 0 };
   const ops = [];
 
-  // 1) 이름 연결표
-  const want = pickByName(students);
+  // 0) PIN 사용 학급: PIN 없는 학생에게 발급 (교사 전용 문서)
+  const pinOn = classData.pinRequired === true;
+  const pinOf = {};
+  students.forEach(s => {
+    let pin = notesById[s.id]?.pin || '';
+    if (pinOn && !/^\d{4}$/.test(pin) && s.realName && isValidRealName(s.realName)) {
+      pin = makePin();
+      ops.push(b => b.set(doc(db, 'teacherNotes', s.id), { classCode, pin }, { merge: true }));
+    }
+    pinOf[s.id] = pin;
+  });
+
+  // 1) 이름 연결표 (PIN 켜짐: 학생마다 한 칸 / 꺼짐: 이름마다 한 칸, 같은 이름이면 최근 문서)
+  const want = new Map();
+  if (pinOn) {
+    students.forEach(s => { if (s.realName && isValidRealName(s.realName)) want.set(keySuffix(s.realName, pinOf[s.id]), { s }); });
+  } else {
+    pickByName(students).forEach((v, k) => want.set(k, v));
+  }
   const keySnap = await getDocs(query(collection(db, 'studentKeys'), where('classCode', '==', classCode)));
   const have = new Map(keySnap.docs.map(d => [d.id, d.data()]));
   want.forEach(({ s }, k) => {

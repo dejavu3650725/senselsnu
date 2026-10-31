@@ -90,10 +90,12 @@ service cloud.firestore {
     }
 
     // 학생이 새 학생 문서를 만들 때: 같은 배치에서 이름 연결표 칸이 이 문서를 가리켜야 한다 (같은 이름이 이미 있으면 실패)
+    // PIN을 켠 학급은 학생 스스로 등록할 수 없다 (선생님이 명단에 추가)
     function studentCreateOk(id) {
       let d = request.resource.data;
       let code = d.get('classCode', '');
       return inSessionClass(code)
+        && get(classPath(code)).data.get('pinRequired', false) != true
         && d.realName is string && d.realName.size() > 0 && d.realName.size() <= 30
         && !d.keys().hasAny(teacherControlledFields())
         && getAfter(keyPath(code + '__' + d.realName.replace(' ', ''))).data.get('studentId', '') == id;
@@ -180,8 +182,9 @@ service cloud.firestore {
       allow delete: if ownsClass(resource.data.get('classCode', ''));
     }
 
-    // ===== 이름 연결표 ({학급코드}__{공백 뺀 이름} → 학생 문서 ID) =====
-    // 학생: 자기 이름 한 칸만 get (목록 불가). 교사 대시보드가 만들고 정리한다.
+    // ===== 이름 연결표 ({학급코드}__{공백 뺀 이름}[__{PIN}] → 학생 문서 ID) =====
+    // 학생: 칸 ID를 정확히 아는 한 칸만 get (목록 불가). PIN 학급은 ID에 PIN이 들어가 이름만으로는 못 찾는다.
+    // 교사 대시보드가 만들고 정리한다. PIN 자체는 teacherNotes(교사 전용)에만 있다.
     match /studentKeys/{key} {
       allow get: if ownsClass(key.split('__')[0]) || inSessionClass(key.split('__')[0]);
       allow list: if ownsClass(resource.data.get('classCode', ''));
