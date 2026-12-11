@@ -323,6 +323,18 @@ const TeacherDashboard = () => {
             </div>
           </div>
 
+          {activeMenu === '대시보드' && (
+            <div className="dashboard-grid">
+              <Sociogram studentsData={studentsData} teacherProfile={teacherProfile} />
+              <div className="dashboard-side">
+                <EmotionalSignal studentsData={studentsData} />
+                <InterventionTable
+                  studentsData={studentsData}
+                  onOpenPrescription={(studentId) => { setFocusStudentId(studentId); setActiveMenu('맞춤 처방'); }}
+                />
+              </div>
+            </div>
+          )}
           {/* 시작 체크리스트 — 학급 준비가 덜 된 동안만 표시 */}
           {activeMenu === '대시보드' && (() => {
             const steps = [
@@ -360,18 +372,6 @@ const TeacherDashboard = () => {
               <TodayFeed studentsData={studentsData} teacherProfile={teacherProfile} classCode={currentClassCode} classInfo={activeClass} onOpenStudent={(id) => { setFocusStudentId(id); setActiveMenu('맞춤 처방'); }} />
               <WeeklyBrief studentsData={studentsData} classInfo={activeClass} teacherProfile={teacherProfile} setActiveMenu={setActiveMenu} />
             </>
-          )}
-          {activeMenu === '대시보드' && (
-            <div className="dashboard-grid">
-              <Sociogram studentsData={studentsData} teacherProfile={teacherProfile} />
-              <div className="dashboard-side">
-                <EmotionalSignal studentsData={studentsData} />
-                <InterventionTable
-                  studentsData={studentsData}
-                  onOpenPrescription={(studentId) => { setFocusStudentId(studentId); setActiveMenu('맞춤 처방'); }}
-                />
-              </div>
-            </div>
           )}
 
           {activeMenu === '학급 분석' && <ClassAnalysis studentsData={studentsData} />}

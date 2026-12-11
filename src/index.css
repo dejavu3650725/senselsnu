@@ -1066,3 +1066,102 @@ body:has(.night) { background: #0f172a; background-image: none; }
 .how-strip { backdrop-filter: none; }
 .how-ic, .how-item:nth-child(3) .how-ic, .how-item:nth-child(5) .how-ic { background: rgba(255, 255, 255, 0.08); color: #ffd166; }
 .how-num, .how-item:nth-child(3) .how-num, .how-item:nth-child(5) .how-num { background: #ffd166; color: #0f172a; box-shadow: none; }
+
+/* =====================================================================
+   우리 반 별자리 (관계망 소시오그램): 대시보드의 주인공
+   - 처음 뜰 때: 궤도가 그려지고 → 가운데부터 별이 켜지고 → 선이 이어진다.
+   - 그 뒤로는 작은 빛이 지목한 별에서 지목받은 별로 계속 흐른다.
+   ===================================================================== */
+.dashboard-grid { margin-bottom: 18px; }
+.sociogram-widget, .dashboard-side { height: clamp(520px, calc(100vh - 210px), 760px); }
+.sg { padding: 0; gap: 0; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #0b1224; border: none; border-radius: 20px; color: #e8eefc; }
+.sg-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 18px 22px 0; position: relative; z-index: 2; }
+.sg-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; display: flex; align-items: baseline; gap: 10px; }
+.sg-title span { font-size: 0.78rem; font-weight: 500; letter-spacing: 0; color: #7f8ea8; }
+.sg-stats { display: flex; gap: 16px; font-size: 0.8rem; color: #94a3b8; margin-left: auto; }
+.sg-stats b { font-size: 1.05rem; font-weight: 800; color: #fff; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.sg-stats .gold b { color: #ffd166; }
+.sg-stats .alone b { color: #c4b5fd; }
+.sg-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); }
+.sg-seg button { border: none; background: transparent; color: #94a3b8; font-family: inherit; font-size: 0.78rem; font-weight: 700; padding: 5px 11px; border-radius: 8px; cursor: pointer; }
+.sg-seg button.on { background: #fff; color: #0b1224; }
+.sg-legend { order: 3; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 10px 22px 14px; font-size: 0.74rem; color: #8494b0; position: relative; z-index: 2; }
+.sg-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sg-legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 4px; }
+.sg-legend .dot:first-child { margin-left: 0; }
+.sg-legend .good { background: #8fbcff; } .sg-legend .mid { background: #ffd166; } .sg-legend .low { background: #ff8a8a; }
+.sg-legend .ring { background: transparent; border: 1.5px dashed #c4b5fd; }
+.sg-legend .ln { width: 18px; height: 2px; border-radius: 2px; background: rgba(203, 213, 225, 0.55); display: inline-block; }
+.sg-legend .ln.gold { background: #ffd166; }
+.sg-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.95rem; }
+.sg-stage { flex: 1 1 0; min-height: 0; position: relative; }
+.sg-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+@keyframes sg-fade { from { opacity: 0; } to { opacity: var(--o, 1); } }
+@keyframes sg-ring { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes sg-pop { 0% { opacity: 0; transform: scale(0.2); } 60% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes sg-name { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sg-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sg-flow { 0% { stroke-dashoffset: 0.1; opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes sg-twinkle { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.18); } }
+@keyframes sg-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes sg-dust { 0%, 100% { opacity: var(--o); } 50% { opacity: calc(var(--o) * 0.35); } }
+
+.sg-dust circle { fill: #fff; opacity: var(--o); animation: sg-dust 5s ease-in-out infinite; animation-delay: var(--d); }
+.sg-rings ellipse { fill: none; stroke: rgba(148, 170, 214, 0.16); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sg-ring 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(var(--i) * 0.09s); }
+.sg-ring-label { font-size: 10px; fill: #5d6c88; font-family: inherit; opacity: 0; animation: sg-name 0.8s ease forwards 1.2s; }
+
+.sg-link line { fill: none; stroke-linecap: round; transition: stroke 0.35s ease, opacity 0.35s ease, stroke-width 0.35s ease; }
+.sg-link .base { stroke: rgba(170, 186, 216, 0.4); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sg-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(1.5s + var(--i) * 0.035s); }
+.sg-link .flow { stroke: #dbe8ff; stroke-width: 2; stroke-dasharray: 0.1 1; stroke-dashoffset: 0.1; opacity: 0; animation: sg-flow var(--dur) linear infinite; animation-delay: calc(3s + var(--dl)); }
+.sg-link.mutual .base { stroke: #ffd166; stroke-width: 1.8; filter: drop-shadow(0 0 4px rgba(255, 209, 102, 0.55)); animation-delay: calc(2.3s + var(--i) * 0.035s); }
+.sg-link.mutual .flow { stroke: #fff6d8; stroke-width: 2.6; }
+.sg-link.mutual .flow.back { animation-delay: calc(3s + var(--dl) + var(--dur) / 2); }
+.sg-link.out .base { stroke: #8fbcff; stroke-width: 1.6; } .sg-link.out .flow { stroke: #d6e6ff; }
+.sg-link.in .base { stroke: #86efac; stroke-width: 1.6; } .sg-link.in .flow { stroke: #dcfce7; }
+.sg-link.off { opacity: 0.05; }
+.sg-link.off .flow { animation-play-state: paused; }
+
+.sg-star { cursor: pointer; transition: opacity 0.35s ease; }
+.sg-star circle { transform-box: fill-box; transform-origin: center; }
+.sg-star .hit { fill: transparent; }
+.sg-star .core { fill: var(--c); opacity: 0; animation: sg-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; animation-delay: var(--in); transition: transform 0.25s ease; }
+.sg-star .spark { fill: #fff; opacity: 0; animation: sg-fade 0.6s ease forwards; animation-delay: calc(var(--in) + 0.3s); --o: 0.75; pointer-events: none; }
+.sg-star .halo { fill: var(--c); opacity: 0; animation: sg-fade 0.9s ease forwards, sg-twinkle var(--tw) ease-in-out infinite; animation-delay: var(--in), calc(1.6s + var(--td)); --o: 0.55; pointer-events: none; }
+.sg-star .pulse { fill: none; stroke: #fff; stroke-width: 1.2; opacity: 0; pointer-events: none; }
+.sg-star text { font-family: inherit; font-size: 15px; font-weight: 700; paint-order: stroke; stroke: rgba(11, 18, 36, 0.9); stroke-width: 3.5px; stroke-linejoin: round; opacity: 0; animation: sg-name 0.6s ease forwards; animation-delay: calc(var(--in) + 0.35s); pointer-events: none; }
+.sg-star:hover .core { transform: scale(1.3); }
+.sg-star.picked .pulse { animation: sg-pulse 1.6s ease-out infinite; }
+.sg-star.picked .core { transform: scale(1.3); }
+.sg-star.alone .core { fill: #0b1224; stroke: #c4b5fd; stroke-width: 1.5; stroke-dasharray: 2.5 2.5; }
+.sg-star.alone .halo { fill: #c4b5fd; --o: 0.25; }
+.sg-star.alone .spark { display: none; }
+.sg-star.off { opacity: 0.13; }
+
+/* 고른 별의 상세 */
+.sg-panel { position: absolute; top: 64px; right: 16px; z-index: 20; width: 240px; max-height: calc(100% - 120px); overflow-y: auto; padding: 16px; border-radius: 16px; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(226, 232, 240, 0.14); backdrop-filter: blur(10px); animation: fadeUp 0.25s ease both; }
+.sg-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sg-panel-name { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+.sg-panel-sub { margin-top: 2px; font-size: 0.76rem; color: #94a3b8; }
+.sg-x { background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 0; display: flex; }
+.sg-group { margin-top: 12px; }
+.sg-group-title { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #cbd5e1; }
+.sg-group-title i { width: 14px; height: 2px; border-radius: 2px; background: #94a3b8; }
+.sg-group-title b { color: #fff; margin-left: 2px; }
+.sg-group.mutual i { background: #ffd166; } .sg-group.out i { background: #8fbcff; } .sg-group.in i { background: #86efac; }
+.sg-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.sg-chip { border: 1px solid rgba(226, 232, 240, 0.16); background: rgba(255, 255, 255, 0.05); border-radius: 8px; padding: 3px 9px; font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.sg-chip:hover { background: rgba(255, 255, 255, 0.12); }
+.sg-none { font-size: 0.76rem; color: #64748b; }
+.sg-note { margin-top: 12px; padding: 8px 10px; border-radius: 10px; font-size: 0.78rem; line-height: 1.5; background: rgba(196, 181, 253, 0.1); color: #d6ccff; }
+.sg-note.red { background: rgba(255, 138, 138, 0.12); color: #ffb4b4; font-weight: 700; }
+
+@media (max-width: 1100px) { .sociogram-widget { height: 560px !important; } .dashboard-side { height: auto; } .sg-stats { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sg-rings ellipse, .sg-link .base { animation: none; stroke-dashoffset: 0; }
+  .sg-star .core, .sg-star text, .sg-ring-label { animation: none; opacity: 1; }
+  .sg-star .halo { animation: none; opacity: 0.5; } .sg-star .spark { animation: none; opacity: 0.75; }
+  .sg-link .flow, .sg-dust circle, .sg-star.picked .pulse { animation: none; }
+}
+@media print { .sg-link .flow { display: none; } }
+.sg-panel.left { right: auto; left: 16px; }
