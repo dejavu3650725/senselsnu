@@ -798,12 +798,11 @@ const StudentDashboard = () => {
 
       {/* AI 활용 약속 — 첫 대화 전 1회 */}
       {!promiseDone && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(17,24,39,0.55)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1200 }}>
-          <div style={{ background: 'white', padding: '26px', borderRadius: '18px', width: '92%', maxWidth: '460px', boxShadow: 'var(--shadow-lg)' }}>
-            <div style={{ fontSize: '2.2rem', textAlign: 'center' }}>🤝</div>
-            <h3 style={{ margin: '6px 0 4px', textAlign: 'center', fontSize: '1.25rem' }}>{botName}와 이야기하기 전 세 가지 약속</h3>
-            <p style={{ margin: '0 0 14px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>서울시교육청 AI·에듀테크 가이드라인의 학생 약속이야.</p>
-            <ol style={{ margin: 0, paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="sheet-back promise-back">
+          <div className="sheet promise">
+            <h3 className="sheet-title">{botName}와 이야기하기 전 세 가지 약속</h3>
+            <p className="sheet-sub">서울시교육청 AI·에듀테크 가이드라인의 학생 약속이야.</p>
+            <ol className="promise-list">
               {studentPromises(selLevel).map(p => (
                 <li key={p.n} style={{ lineHeight: 1.5 }}>
                   <b>{p.title}</b>
@@ -814,7 +813,7 @@ const StudentDashboard = () => {
             <div style={{ marginTop: '14px', background: '#f1f8f4', border: '1px solid #d7ebde', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', color: '#1f6b43', lineHeight: 1.55 }}>
               🌳 <b>우리 반 나무</b>는 미션 "했어요"와 네가 해 본 좋은 연습으로만 자라. 속상한 이야기, 힘든 이야기는 나무에도, 친구들에게도 나가지 않아. 그러니 편하게 말해도 돼.
             </div>
-            <button className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: '14px' }} onClick={acceptPromise}>약속할게요</button>
+            <button className="sheet-go" onClick={acceptPromise}>약속할게요</button>
           </div>
         </div>
       )}
@@ -828,6 +827,7 @@ const StudentDashboard = () => {
               {AVATAR_LIST.map(emoji => (
                 <button
                   key={emoji}
+                  className={`me-pick${avatar === emoji ? ' on' : ''}`}
                   onClick={() => handleChangeAvatar(emoji)}
                   style={{ padding: '8px 0', fontSize: '1.5rem', background: avatar === emoji ? 'var(--primary-light)' : 'white', border: avatar === emoji ? '2px solid var(--primary-color)' : '1px solid var(--border)', borderRadius: '10px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
                 >

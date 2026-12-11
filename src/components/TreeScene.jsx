@@ -20,10 +20,13 @@ const FAR = Array.from({ length: 26 }, (_, i) => {
 });
 const FRUIT = [[150, 250], [232, 226], [118, 300], [262, 286], [190, 206], [206, 312], [146, 344], [250, 340]];
 
-const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nickname = '', hopKey = 0, sendKey = 0 }) => {
+const FLY = [[60, 380, 0], [300, 330, 1.4], [120, 430, 2.6], [340, 250, 0.7], [30, 300, 3.3]];
+
+const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nickname = '', hopKey = 0, sendKey = 0, solo = false }) => {
   const lit = Math.min(SKY.length, stars);
+  const last = lit > 0 ? SKY[lit - 1] : null;
   return (
-    <div className={`tree-scene is-${state}`}>
+    <div className={`tree-scene is-${state}${solo ? ' is-solo' : ''}`}>
       <svg aria-hidden="true" viewBox="0 0 400 520" preserveAspectRatio="xMaxYMax meet">
         <defs>
           <radialGradient id="tsMoon" cx="50%" cy="50%" r="50%">
@@ -32,19 +35,33 @@ const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nic
           <filter id="tsSoft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" /></filter>
         </defs>
         <ellipse cx="190" cy="270" rx="190" ry="190" fill="url(#tsMoon)" />
+        {/* 초승달 */}
+        <g className="ts-moon"><circle cx="62" cy="74" r="26" fill="#ffe9a8" /><circle cx="73" cy="67" r="23" fill="#111c36" /></g>
         {FAR.map(([x, y, r, d], i) => <circle key={i} className="ts-far" cx={x} cy={y} r={r} style={{ '--d': `${d.toFixed(1)}s` }} />)}
 
         {/* 내가 보낸 이야기만큼 뜨는 별 */}
         {SKY.slice(0, lit).map(([x, y, r], i) => (
-          <g key={i} className="ts-star" style={{ '--tw': `${2.4 + (i % 5) * 0.6}s` }}>
+          <g key={i} className={`ts-star${i === lit - 1 && sendKey > 0 ? ' new' : ''}`} style={{ '--tw': `${2.4 + (i % 5) * 0.6}s` }}>
             <circle cx={x} cy={y} r={r * 2.4} fill="#ffd166" opacity="0.35" filter="url(#tsSoft)" />
             <path d={`M ${x} ${y - r * 1.9} Q ${x + r * 0.3} ${y - r * 0.3} ${x + r * 1.9} ${y} Q ${x + r * 0.3} ${y + r * 0.3} ${x} ${y + r * 1.9} Q ${x - r * 0.3} ${y + r * 0.3} ${x - r * 1.9} ${y} Q ${x - r * 0.3} ${y - r * 0.3} ${x} ${y - r * 1.9} Z`} fill="#ffe29a" />
           </g>
         ))}
 
+        {/* 방금 보낸 이야기가 별이 되어 날아간다 */}
+        {last && sendKey > 0 && !solo && (
+          <g key={`fly${sendKey}`} className="ts-shoot" style={{ '--tx': `${last[0] - 330}px`, '--ty': `${last[1] - 430}px` }}>
+            <circle cx="330" cy="430" r="10" fill="#ffd166" opacity="0.5" filter="url(#tsSoft)" />
+            <circle cx="330" cy="430" r="4" fill="#fff6d8" />
+          </g>
+        )}
+
         {/* 언덕 */}
-        <path d="M -400 470 Q 120 400 260 440 T 420 430 L 420 540 L -400 540 Z" fill="#12233f" />
-        <path d="M -400 492 Q 150 440 300 470 T 420 462 L 420 540 L -400 540 Z" fill="#17304f" />
+        <path d="M -400 452 Q 60 380 200 420 T 420 400 L 900 440 L 900 540 L -400 540 Z" fill="#0e1b33" />
+        <path d="M -400 470 Q 120 400 260 440 T 420 430 L 900 440 L 900 540 L -400 540 Z" fill="#12233f" />
+        <path d="M -400 492 Q 150 440 300 470 T 420 462 L 900 440 L 900 540 L -400 540 Z" fill="#17304f" />
+
+        {[40, 96, 268, 372, -60, -160].map((x, i) => <path key={i} className="ts-grass" d={`M ${x} ${486 - (i % 3) * 6} q 3 -14 6 0 q 3 -18 7 0 q 3 -12 6 0`} style={{ '--i': i }} />)}
+        {FLY.map(([x, y, d], i) => <circle key={i} className="ts-fly" cx={x} cy={y} r="2.4" style={{ '--d': `${d}s` }} />)}
 
         {/* 나무 */}
         <g className="ts-tree">
@@ -86,16 +103,16 @@ const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nic
         </g>
 
         {/* 내 캐릭터 */}
-        <g className="ts-me">
+        {!solo && <g className="ts-me">
           <ellipse cx="330" cy="476" rx="34" ry="7" fill="#0b1830" opacity="0.6" />
           <g key={sendKey} className="ts-me-hop">
             <circle cx="330" cy="436" r="34" fill="#ffd166" opacity="0.18" filter="url(#tsSoft)" />
             <text x="330" y="452" textAnchor="middle" fontSize="50">{avatar}</text>
           </g>
           <text className="ts-me-name" x="330" y="504" textAnchor="middle">{nickname}</text>
-        </g>
+        </g>}
       </svg>
-      <div className="ts-count">{stars > 0 ? <>이야기 <b>{stars}</b>개가 별이 됐어</> : '이야기를 하나 건네면 별이 하나 떠'}</div>
+      {!solo && <div className="ts-count">{stars > 0 ? <>이야기 <b>{stars}</b>개가 별이 됐어</> : '이야기를 하나 건네면 별이 하나 떠'}</div>}
     </div>
   );
 };

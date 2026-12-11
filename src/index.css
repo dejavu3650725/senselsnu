@@ -1357,3 +1357,51 @@ b, strong { font-weight: 700; }
 }
 .chat-input { min-width: 0; }
 @media (max-width: 860px) { .app-container:has(.chat-shell) .chat-shell { height: calc(100dvh - 60px); } }
+
+
+/* 장면 보강: 달, 풀, 반딧불, 그리고 이야기가 별이 되어 날아가는 순간 */
+@keyframes ts-shoot { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0.6); opacity: 0; } }
+@keyframes ts-fly { 0%, 100% { transform: translate(0, 0); opacity: 0.15; } 30% { opacity: 0.9; } 50% { transform: translate(14px, -18px); opacity: 0.4; } 75% { opacity: 0.9; } }
+@keyframes ts-grass { 0%, 100% { transform: skewX(-4deg); } 50% { transform: skewX(5deg); } }
+@keyframes ts-smile { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.35, 1.5); } }
+.ts-shoot { animation: ts-shoot 0.85s cubic-bezier(0.3, 0, 0.2, 1) both; }
+.ts-star.new { animation: ts-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both 0.75s, ts-twinkle var(--tw) ease-in-out infinite 1.6s; }
+.ts-fly { fill: #e9ff9a; animation: ts-fly 6s ease-in-out infinite; animation-delay: var(--d); }
+.ts-grass { fill: none; stroke: #2a5a4a; stroke-width: 2.4; stroke-linecap: round; transform-origin: 50% 100%; animation: ts-grass 4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.5s); }
+.ts-hop .ts-mouth { transform-origin: center; animation: ts-smile 0.8s ease both; }
+.is-solo svg { overflow: visible; }
+
+/* 이번 주 미션 띠 */
+.mission-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; padding: 10px 12px 10px 16px; border-radius: 16px; background: rgba(255, 209, 102, 0.12); border: 1px solid rgba(255, 209, 102, 0.3); font-size: 0.9rem; }
+.mission-bar.done { background: rgba(63, 174, 106, 0.14); border-color: rgba(63, 174, 106, 0.35); }
+.mission-tag { font-weight: 800; color: #ffd166; white-space: nowrap; } .mission-bar.done .mission-tag { color: #86efac; }
+.mission-text { flex: 1; min-width: 160px; color: #e8eefc; line-height: 1.45; }
+.mission-done { border: none; border-radius: 999px; padding: 8px 16px; background: #ffd166; color: #0b1224; font-family: inherit; font-weight: 800; font-size: 0.86rem; cursor: pointer; transition: transform 0.12s ease; }
+.mission-done:hover { transform: scale(1.06); }
+
+/* 세 가지 약속 */
+.promise-back { z-index: 1200; }
+.sheet.promise { max-width: 520px; }
+.promise-list { list-style: none; margin: 0; padding: 0; counter-reset: pr; display: flex; flex-direction: column; }
+.promise-list li { counter-increment: pr; position: relative; padding: 12px 0 12px 40px; border-top: 1px solid var(--border); line-height: 1.5; }
+.promise-list li::before { content: counter(pr); position: absolute; left: 0; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: #ffd166; color: #0b1224; font-weight: 800; font-size: 0.86rem; display: flex; align-items: center; justify-content: center; }
+.promise-list b { font-size: 1rem; }
+
+/* 인사 화면: 나무가 먼저 반긴다 */
+.hello-back { gap: clamp(20px, 5vw, 70px); align-items: center; }
+.hello-tree { position: relative; flex: 0 1 380px; align-self: stretch; min-height: 320px; margin: 0 !important; }
+.hello-tree .tree-scene { position: absolute; inset: 0; -webkit-mask-image: none; mask-image: none; overflow: visible; }
+@media (max-width: 860px) { .hello-back { flex-direction: column; align-items: stretch; } .hello-tree { flex: 0 0 200px; min-height: 200px; } .hello-tree .tree-scene svg { left: 50%; width: 260px; transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ts-shoot, .ts-fly, .ts-grass, .ts-hop .ts-mouth { animation: none; } .ts-shoot { opacity: 0; } }
+
+.app-container:has(.chat-shell) .main-layout { overflow: hidden !important; min-height: 0; }
+.app-container:has(.chat-shell) .chat-shell { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.chat-col { height: 100%; }
+.app-container:has(.chat-shell) .chat-log { min-height: 0; }
+@media (max-width: 860px) { .app-container:has(.chat-shell) .chat-shell { height: calc(100dvh - 60px); grid-template-rows: 150px minmax(0, 1fr); } .chat-col { height: auto; } }
+#root:has(.chat-shell) > div > div:first-child { min-height: 0; }
+.app-container:has(.chat-shell) { max-height: 100%; min-height: 0; }
+#root:has(.chat-shell) .portal-footer { padding: 8px 24px 10px; }
+#root:has(.chat-shell) .footer-content { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; max-width: none; }
+#root:has(.chat-shell) .footer-links { margin: 0; order: 2; }
+#root:has(.chat-shell) .footer-info p, #root:has(.chat-shell) .footer-copyright p, #root:has(.chat-shell) .footer-link { font-size: 0.76rem; }

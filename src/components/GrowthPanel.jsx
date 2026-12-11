@@ -19,11 +19,11 @@ const GrowthPanel = ({ gradeLabel, skillLog = [], mission, missionDone, onMissio
   return (
     <>
       {compact && mission && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 16px', background: missionDone ? '#f1f8f4' : '#fbf7ea', borderBottom: '1px solid var(--border)', fontSize: '0.85rem', flexWrap: 'wrap' }}>
-          <span style={{ fontWeight: 800, color: missionDone ? '#2f855a' : '#a8710f', whiteSpace: 'nowrap' }}>{missionDone ? '✅ 이번 주 미션 완료' : '🎯 이번 주 미션'}</span>
-          <span style={{ flex: 1, minWidth: '160px', color: 'var(--text-main)', lineHeight: 1.4 }}>{mission.text}</span>
+        <div className={`mission-bar${missionDone ? ' done' : ''}`}>
+          <span className="mission-tag">{missionDone ? '이번 주 미션 완료' : '이번 주 미션'}</span>
+          <span className="mission-text">{mission.text}</span>
           {!missionDone && (
-            <button onClick={onMissionDone} className="btn btn-primary" style={{ padding: '5px 12px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>했어요</button>
+            <button onClick={onMissionDone} className="mission-done">했어요</button>
           )}
         </div>
       )}

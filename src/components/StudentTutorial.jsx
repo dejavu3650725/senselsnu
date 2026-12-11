@@ -1,4 +1,5 @@
 import React from 'react';
+import TreeScene from './TreeScene';
 
 // 학생이 처음 들어왔을 때 한 번 보는 안내. 밤하늘 위에 네 가지만 짧게.
 const ITEMS = [
@@ -9,7 +10,8 @@ const ITEMS = [
 ];
 
 const StudentTutorial = ({ onComplete }) => (
-  <div className="sheet-back">
+  <div className="sheet-back hello-back">
+    <div className="hello-tree"><TreeScene solo /></div>
     <div className="hello">
       <h2 className="hello-title">안녕, 반가워.</h2>
       <p className="hello-sub">여기는 네 마음을 편하게 꺼내 놓는 곳이야.</p>
