@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Download } from 'lucide-react';
 import { seoulGradeLabel, standardsFor } from '../utils/seoulSel';
+import { assessClass } from '../utils/studentSignals';
 import { MORAL, moralLevelOf, moralLevelLabel, codesForActivity, isNextBandNote } from '../utils/moralCurriculum';
 
 const Report = ({ studentsData, teacherProfile }) => {
@@ -8,14 +9,24 @@ const Report = ({ studentsData, teacherProfile }) => {
 
   const gradeLabel = seoulGradeLabel(teacherProfile?.selLevel, teacherProfile?.gradeYear);
   const gradeStandards = standardsFor(gradeLabel, []);
-  const citedCodes = Array.from(new Set(studentsData.flatMap(s => s.aiPrescriptionData?.standards || [])));
   const moralLevel = moralLevelOf(teacherProfile?.selLevel, teacherProfile?.gradeYear);
-  const citedMoral = Array.from(new Set(studentsData.flatMap(s => s.aiPrescriptionData?.moralStandards || [])));
   const evidenceActivities = ['peerNomination', 'moodCheckin', 'conflictHandling', 'seatingFairness', 'isolatedSupport', 'familyLink'];
   const totalStudents = studentsData.length;
   const healthCount = studentsData.filter(s => s.mood === '건강').length;
   const normalCount = studentsData.filter(s => s.mood === '보통').length;
   const hardCount = studentsData.filter(s => s.mood === '힘듦').length;
+
+  // 관계망·살필 학생: 화면의 다른 메뉴와 같은 계산을 쓴다
+  const { graph, atRisk } = assessClass(studentsData);
+  const nodes = [...graph.values()];
+  const links = nodes.reduce((n, nd) => n + nd.given.size, 0);
+  const mutualPairs = nodes.reduce((n, nd) => n + nd.mutual.size, 0) / 2;
+  const noneReceived = nodes.filter(nd => nd.received === 0).length;
+  const tiers = atRisk.reduce((acc, r) => { acc[r.tier] = (acc[r.tier] || 0) + 1; return acc; }, {});
+  // 성취기준마다 몇 명의 맞춤 처방에 인용됐는지
+  const countOf = (code, key) => studentsData.filter(st => (st.aiPrescriptionData?.[key] || []).includes(code)).length;
+  const prescribed = studentsData.filter(st => st.aiPrescriptionData || st.aiPrescription).length;
+  const selLabel = ({ elementary_low: '초등 저학년', elementary_high: '초등 고학년', middle: '중학교', high: '고등학교' })[teacherProfile?.selLevel] || '미설정';
 
   useEffect(() => {
     if (!customPlan) {
@@ -48,55 +59,31 @@ const Report = ({ studentsData, teacherProfile }) => {
         </button>
       </div>
 
-      <div style={{ flex: 1, border: '1px solid #e6eaf1', borderRadius: '16px', padding: '40px', background: '#fafcff' }} id="print-area">
-        <h1 style={{ textAlign: 'center', color: '#0b1224', marginBottom: '12px', fontSize: '2.5rem' }}>{teacherProfile?.className || '우리 반'} 정서 종합 보고서</h1>
-        <p style={{ textAlign: 'center', color: '#5b6678', marginBottom: '40px', fontSize: '1.1rem' }}>생성일: {new Date().toLocaleDateString()}</p>
+      <div className="rp" id="print-area">
+        <header className="rp-top">
+          <h1>{teacherProfile?.className || '우리 반'} 정서 종합 보고서</h1>
+          <p>{new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} · 교육부 한국형 사회정서교육({selLabel}) · 서울 사회정서교육 {gradeLabel}</p>
+        </header>
 
-        <h3 style={{ color: '#334155', borderBottom: '2px solid var(--primary-color)', paddingBottom: '8px' }}>1. 전체 현황</h3>
-        <ul style={{ lineHeight: '1.8', color: '#334155', marginBottom: '32px' }}>
-          <li><strong>총 참여 학생 수:</strong> {totalStudents}명</li>
-          <li><strong>학급 정서 온도:</strong> 건강({healthCount}명), 보통({normalCount}명), 힘듦({hardCount}명)</li>
-          <li><strong>적용된 SEL 가이드라인:</strong> 교육부 한국형 사회정서교육 4영역·6핵심역량({({ elementary_low: '초등 저학년', elementary_high: '초등 고학년', middle: '중학교', high: '고등학교' })[teacherProfile?.selLevel] || '미설정'}) · 서울 사회정서교육 {gradeLabel} 성취기준</li>
-        </ul>
+        <h3 className="rp-h">한눈에</h3>
+        <div className="rp-nums">
+          <div><b>{totalStudents}</b><span>참여 학생</span></div>
+          <div className="good"><b>{healthCount}</b><span>기분 건강</span></div>
+          <div className="mid"><b>{normalCount}</b><span>보통</span></div>
+          <div className="low"><b>{hardCount}</b><span>힘듦</span></div>
+        </div>
 
-        <h3 style={{ color: '#334155', borderBottom: '2px solid var(--primary-color)', paddingBottom: '8px' }}>1-1. 서울 사회정서교육 {gradeLabel} 성취기준 (서울특별시교육청 사회정서교육자료)</h3>
-        <ul style={{ lineHeight: '1.7', color: '#334155', marginBottom: '32px', fontSize: '0.92rem' }}>
-          {gradeStandards.map(s => (
-            <li key={s.code} style={{ fontWeight: citedCodes.includes(s.code) ? 'bold' : 'normal' }}>
-              [{s.code}] ({s.area}) {s.text}{citedCodes.includes(s.code) && ' ★ 맞춤 처방에서 인용'}
-            </li>
-          ))}
-        </ul>
+        <h3 className="rp-h">관계망</h3>
+        <div className="rp-nums">
+          <div><b>{links}</b><span>긍정 지목</span></div>
+          <div className="gold"><b>{mutualPairs}</b><span>서로 지목한 쌍</span></div>
+          <div className={noneReceived ? 'low' : ''}><b>{noneReceived}</b><span>받은 지목이 없는 학생</span></div>
+          <div><b>{(tiers.urgent || 0) + (tiers.high || 0) + (tiers.watch || 0)}</b><span>살필 학생 (긴급 {tiers.urgent || 0} · 높음 {tiers.high || 0} · 관심 {tiers.watch || 0})</span></div>
+        </div>
+        <p className="rp-lead">학생이 챗봇에게 말한 내용을 바탕으로 한 숫자입니다. 학생별 내용은 [관계 신호]와 [맞춤 처방]에서 확인합니다.</p>
 
-        <h3 style={{ color: '#334155', borderBottom: '2px solid var(--primary-color)', paddingBottom: '8px' }}>1-2. 교과 근거 — 2022 개정 도덕과 교육과정 ({moralLevelLabel(moralLevel)}{isNextBandNote(teacherProfile?.selLevel, teacherProfile?.gradeYear) ? ', 초1~2는 다음 학년군 연계' : ''})</h3>
-        <p style={{ lineHeight: 1.6, color: '#334155', fontSize: '0.92rem' }}>
-          {MORAL.design.process} 이 학급의 사회정서 활동은 다음 성취기준을 구현합니다.
-        </p>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem', marginBottom: '32px' }}>
-          <tbody>
-            {evidenceActivities.map(k => {
-              const act = MORAL.senselMapping.activities.find(a => a.key === k);
-              const codes = codesForActivity(k, moralLevel);
-              if (!act || !codes.length) return null;
-              return (
-                <tr key={k}>
-                  <td style={{ border: '1px solid #e6eaf1', padding: '6px 8px', width: '28%', fontWeight: 700, verticalAlign: 'top' }}>{act.name}</td>
-                  <td style={{ border: '1px solid #e6eaf1', padding: '6px 8px', lineHeight: 1.6 }}>
-                    {codes.map(s => <div key={s.code} style={{ fontWeight: citedMoral.includes(s.code) ? 'bold' : 'normal' }}>[{s.code}] {s.text}{citedMoral.includes(s.code) && ' ★'}</div>)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-
-        <h3 style={{ color: '#334155', borderBottom: '2px solid var(--primary-color)', paddingBottom: '8px' }}>2. 교우 관계망 (소시오그램) 요약</h3>
-        <p style={{ lineHeight: '1.6', color: '#334155' }}>
-          긍정적 추인법을 통해 조사된 교우 관계 데이터를 바탕으로, 전체적으로 연결망이 형성되어 있습니다. 
-          일부 학생들의 경우 긍정적 피드백 교환이 적어 관심이 필요할 수 있으며, 이 부분은 맞춤 처방 탭에서 상세히 확인하여 지도하시기 바랍니다.
-        </p>
-
-        <h3 style={{ color: '#334155', borderBottom: '2px solid var(--primary-color)', paddingBottom: '8px', marginTop: '32px' }}>3. 향후 지도 계획</h3>
+        <h3 className="rp-h">향후 지도 계획</h3>
+        <p className="rp-lead no-print">맞춤 처방에서 만든 내용이 들어옵니다. 고쳐 쓴 뒤 인쇄하세요.</p>
         <textarea 
           value={customPlan}
           onChange={(e) => setCustomPlan(e.target.value)}
@@ -116,6 +103,40 @@ const Report = ({ studentsData, teacherProfile }) => {
             color: '#334155'
           }}
         />
+
+        <h3 className="rp-h">근거 성취기준</h3>
+        <p className="rp-lead">오른쪽 숫자는 그 기준을 인용한 맞춤 처방의 학생 수입니다{prescribed ? ` (처방 ${prescribed}명 기준)` : ''}. 인용이 많은 순서입니다.</p>
+        <table className="rp-table">
+          <thead><tr><th>서울 사회정서교육 {gradeLabel}</th><th>영역</th><th>인용</th></tr></thead>
+          <tbody>
+            {gradeStandards.map(st => ({ ...st, n: countOf(st.code, 'standards') })).sort((x, y) => y.n - x.n).map(st => (
+              <tr key={st.code} className={st.n ? '' : 'none'}>
+                <td><code>{st.code}</code>{st.text}</td>
+                <td>{st.area}</td>
+                <td className="n">{st.n ? `${st.n}명` : '없음'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <table className="rp-table">
+          <thead><tr><th>2022 개정 도덕과 교육과정 ({moralLevelLabel(moralLevel)}{isNextBandNote(teacherProfile?.selLevel, teacherProfile?.gradeYear) ? ', 초1~2는 다음 학년군 연계' : ''})</th><th>이 학급의 활동</th><th>인용</th></tr></thead>
+          <tbody>
+            {evidenceActivities.flatMap(k => {
+              const act = MORAL.senselMapping.activities.find(a => a.key === k);
+              const codes = codesForActivity(k, moralLevel);
+              if (!act || !codes.length) return [];
+              return codes.map(st => { const n = countOf(st.code, 'moralStandards'); return (
+                <tr key={`${k}-${st.code}`} className={n ? '' : 'none'}>
+                  <td><code>{st.code}</code>{st.text}</td>
+                  <td>{act.name}</td>
+                  <td className="n">{n ? `${n}명` : '없음'}</td>
+                </tr>
+              ); });
+            })}
+          </tbody>
+        </table>
+        <p className="rp-foot">{MORAL.design.process}</p>
       </div>
     </div>
   );

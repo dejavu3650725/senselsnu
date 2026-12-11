@@ -531,7 +531,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--primary-color) !
 .ti-btn { background: linear-gradient(135deg, #38a169, #48bb78); color: #fff; border: none; border-radius: 14px; padding: 12px 20px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 10px 22px rgba(56,161,105,0.3); }
 .ti-btn.ghost { background: #fff; color: #2d3748; border: 1px solid #cbd5e1; box-shadow: none; }
 @media (max-width: 860px) { .tree-intro-grid { grid-template-columns: 1fr; } }
-@media print { body * { visibility: hidden; } .tree-intro, .tree-intro * { visibility: visible; } .tree-intro { position: static; background: none; backdrop-filter: none; padding: 0; } .tree-intro-card { box-shadow: none; max-height: none; border-radius: 0; } .tree-intro-actions { display: none; } }
+@media print { body:has(.tree-intro) * { visibility: hidden; } .tree-intro, .tree-intro * { visibility: visible; } .tree-intro { position: static; background: none; backdrop-filter: none; padding: 0; } .tree-intro-card { box-shadow: none; max-height: none; border-radius: 0; } .tree-intro-actions { display: none; } }
 
 /* ===== 학생 관리 ===== */
 .sm-page { padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; }
@@ -1405,3 +1405,60 @@ b, strong { font-weight: 700; }
 #root:has(.chat-shell) .footer-content { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; max-width: none; }
 #root:has(.chat-shell) .footer-links { margin: 0; order: 2; }
 #root:has(.chat-shell) .footer-info p, #root:has(.chat-shell) .footer-copyright p, #root:has(.chat-shell) .footer-link { font-size: 0.76rem; }
+
+/* =====================================================================
+   맞춤 처방과 리포트: 읽히는 순서로
+   - 맞춤 처방: "지금 할 일"이 카드의 주인공. 만드는 방식과 근거는 접어 둔다.
+   - 리포트: 숫자 먼저, 계획 다음, 근거 성취기준은 맨 뒤 표로.
+   ===================================================================== */
+.cp-lead { margin: 4px 0 8px; font-size: 1rem; line-height: 1.6; color: var(--text-main); }
+.cp-how, .cp-more, .cp-ref { font-size: 0.84rem; color: var(--text-muted); }
+.cp-how { margin-bottom: 22px; }
+.cp-how summary, .cp-more summary, .cp-ref summary { cursor: pointer; font-weight: 700; color: var(--text-muted); width: fit-content; }
+.cp-how summary:hover, .cp-more summary:hover, .cp-ref summary:hover { color: var(--primary-color); }
+.cp-how p { margin: 8px 0 0; max-width: 78ch; line-height: 1.65; }
+.cp-now { border-left: 3px solid var(--c); padding: 2px 0 2px 14px; }
+.cp-now span { display: block; font-size: 0.74rem; font-weight: 800; color: var(--c); margin-bottom: 2px; }
+.cp-now p { margin: 0; font-size: 1.04rem; font-weight: 700; line-height: 1.5; color: var(--text-strong); }
+.cp-why { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 0.76rem; color: var(--text-muted); }
+.cp-why span { font-weight: 800; margin-right: 2px; }
+.cp-why em { font-style: normal; font-weight: 600; background: var(--surface-3); color: var(--text-main); border-radius: 6px; padding: 2px 7px; }
+.cp-why i { font-style: normal; margin-left: 4px; }
+.cp-acts-title { font-size: 0.8rem; font-weight: 800; color: var(--text-strong); margin-bottom: -4px; }
+.cp-say { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--border); font-size: 0.9rem; line-height: 1.55; color: var(--text-strong); }
+.cp-say::before { content: '이렇게 말해 보세요'; display: block; font-size: 0.7rem; font-weight: 800; color: var(--primary-color); margin-bottom: 2px; }
+.cp-ref { margin-top: 8px; font-size: 0.76rem; line-height: 1.6; }
+.cp-more { border-top: 1px solid var(--border); padding-top: 10px; }
+
+.rp { flex: 1; max-width: 860px; width: 100%; margin: 0 auto; padding: 8px 0 20px; }
+.rp-top { padding-bottom: 18px; border-bottom: 2px solid var(--text-strong); margin-bottom: 6px; }
+.rp-top h1 { margin: 0; font-size: 2rem; letter-spacing: -0.04em; }
+.rp-top p { margin: 6px 0 0; font-size: 0.86rem; color: var(--text-muted); }
+.rp-h { margin: 30px 0 12px; font-size: 1.1rem !important; }
+.rp-lead { margin: 8px 0 0; font-size: 0.86rem; line-height: 1.6; color: var(--text-muted); }
+.rp-foot { margin: 10px 0 0; font-size: 0.78rem; line-height: 1.6; color: var(--text-faint); }
+.rp-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.rp-nums div { padding: 14px 16px 14px 0; display: flex; flex-direction: column; gap: 2px; }
+.rp-nums div + div { padding-left: 16px; border-left: 1px solid var(--border); }
+.rp-nums b { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; color: var(--text-strong); }
+.rp-nums span { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+.rp-nums .good b { color: #2f9e5b; } .rp-nums .mid b { color: #c58a12; } .rp-nums .low b { color: #d92d20; } .rp-nums .gold b { color: #c58a12; }
+.rp textarea { margin-top: 10px !important; }
+.rp-table { width: 100%; margin-top: 14px; font-size: 0.86rem; line-height: 1.55; }
+.rp-table th { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--text-strong); }
+.rp-table td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-main); }
+.rp-table td:nth-child(2) { white-space: nowrap; color: var(--text-muted); }
+.rp-table code { font-family: inherit; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); background: var(--surface-3); border-radius: 5px; padding: 1px 6px; margin-right: 8px; white-space: nowrap; }
+.rp-table .n { white-space: nowrap; text-align: right; font-weight: 800; color: var(--text-strong); padding-right: 0; }
+.rp-table tr.none td { color: var(--text-faint); } .rp-table tr.none .n { font-weight: 500; }
+@media (max-width: 700px) { .rp-nums { grid-template-columns: repeat(2, 1fr); } .rp-nums div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+/* 인쇄: 보고서만 나가게 (긴급 알림의 학생 이름, 바닥글, 밤하늘 틀은 빼고) */
+@media print {
+  .alert-box, .portal-footer { display: none !important; }
+  .app-container:has(.sidebar) { background: #fff !important; }
+  .app-container:has(.sidebar) .dashboard-content { background: #fff !important; border-radius: 0 !important; }
+  .rp { max-width: none; padding: 0; }
+  .rp textarea { border: none !important; padding: 0 !important; resize: none; }
+  .rp-table tr, .rp-nums { break-inside: avoid; }
+}

@@ -180,12 +180,15 @@ const CustomPrescription = ({ studentsData, teacherProfile, focusStudentId }) =>
           </button>
         </div>
       </div>
-      <p style={{ color: '#5b6678', marginBottom: '8px', fontSize: '1rem', lineHeight: 1.6 }}>
+      <p className="cp-lead">신호를 모아 <b>지금 할 일 한 가지</b>를 바로 보여 주고, [AI 처방]을 누르면 그 학생만의 <b>실천 3가지</b>를 만듭니다.</p>
+      <details className="cp-how">
+        <summary>어떻게 만드나요 · 근거</summary>
+        <p>
         별도 프롬프트 없이, 학생별 기분·관계망·갈등/외로움 신호·대화 내용을 교육부 <b>「한국형 사회정서교육」 4영역·6핵심역량</b>(1차 로직)과
         <b>서울특별시교육청 사회정서교육자료의 {seoulGradeLabel(teacherProfile?.selLevel, teacherProfile?.gradeYear)} 성취기준·차시</b>(2차 로직)에 비추어 분석해
         <b> 학생마다 다른 실천 3가지</b>를 제안합니다. 실명은 익명 ID로 바꾼 뒤 분석되며, 이미 제안된 전략은 다른 학생과 겹치지 않게 조정됩니다.
-      </p>
-      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '24px' }}>
+        </p>
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '10px' }}>
         {Object.values(CASEL).map(c => (
           <span key={c.key} title={`${c.domain} 영역 — ${c.desc}`} style={{ fontSize: '0.75rem', fontWeight: 'bold', color: compColor(c.label), background: `${compColor(c.label)}14`, border: `1px solid ${compColor(c.label)}55`, padding: '3px 10px', borderRadius: '10px' }}>{c.label}</span>
         ))}
@@ -193,6 +196,7 @@ const CustomPrescription = ({ studentsData, teacherProfile, focusStudentId }) =>
           · 근거: 교육부 한국형 사회정서교육 프로그램({({ elementary_low: '초등 저학년', elementary_high: '초등 고학년', middle: '중학교', high: '고등학교' })[teacherProfile?.selLevel] || '초등 고학년(기본값)'}) · 서울 사회정서교육 {seoulGradeLabel(teacherProfile?.selLevel, teacherProfile?.gradeYear)} 성취기준{!teacherProfile?.gradeYear && ' (챗봇 설정에서 학년을 고르면 정확해집니다)'} · KEDI·OECD 사회정서역량 조사
         </span>
       </div>
+      </details>
 
       {listed.length === 0 ? (
         <div style={{ padding: '40px', background: 'linear-gradient(135deg, #f8fafc 0%, #f0f3f8 100%)', borderRadius: '16px', color: '#334155', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold' }}>
@@ -220,15 +224,7 @@ const CustomPrescription = ({ studentsData, teacherProfile, focusStudentId }) =>
                       {student.realName}
                       {student.nickname && student.nickname !== student.realName && <span style={{ fontSize: '0.85rem', color: '#94a0b3', fontWeight: 500 }}>{student.nickname}</span>}
                       <span style={{ fontSize: '0.72rem', fontWeight: 'bold', color: t.color, background: t.bg, border: `1px solid ${t.border}`, padding: '2px 8px', borderRadius: '10px' }}>{t.label}</span>
-                      <span style={{ fontSize: '0.72rem', color: '#5b6678' }}>기분 {student.mood || '?'} · {student.gender || '성별 미상'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
-                      {r.signals.map((sg, i) => (
-                        <span key={i} title={sg.detail} style={{ fontSize: '0.72rem', background: '#f7f9fc', border: '1px solid #e6eaf1', borderRadius: '8px', padding: '2px 7px', color: '#334155' }}>{sg.label}</span>
-                      ))}
-                      {r.focus.map(f => (
-                        <span key={f.key} style={{ fontSize: '0.72rem', fontWeight: 'bold', color: compColor(f.label), background: `${compColor(f.label)}14`, borderRadius: '8px', padding: '2px 7px' }}>초점: {f.label}</span>
-                      ))}
+                      <span style={{ fontSize: '0.72rem', color: '#5b6678' }}>기분 {student.mood || '?'}</span>
                     </div>
                   </div>
                   <button
@@ -242,14 +238,20 @@ const CustomPrescription = ({ studentsData, teacherProfile, focusStudentId }) =>
                 </div>
 
                 {/* 규칙 기반 즉시 힌트 */}
-                <div style={{ fontSize: '0.85rem', color: '#334155', background: '#f8fafc', borderRadius: '10px', padding: '8px 12px' }}>
-                  <b style={{ color: t.color }}>바로 할 수 있는 것:</b> {r.quickAction}
+                <div className="cp-now" style={{ '--c': t.color }}>
+                  <span>지금 할 일</span>
+                  <p>{r.quickAction}</p>
+                </div>
+                <div className="cp-why">
+                  <span>왜</span>
+                  {r.signals.map((sg, i) => <em key={i} title={sg.detail}>{sg.label}</em>)}
+                  {r.focus.length > 0 && <i>초점 역량: {[...new Set(r.focus.map(f => f.label))].slice(0, 2).join(' · ')}</i>}
                 </div>
 
                 {/* 교사 메모 (선택) */}
                 <div>
                   <button onClick={() => setNoteOpen(prev => ({ ...prev, [student.id]: !prev[student.id] }))} style={{ background: 'transparent', border: 'none', color: '#5b6678', fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', padding: 0 }}>
-                    {noteOpen[student.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />} 교사 관찰 메모 추가 (선택 — 없어도 생성됩니다)
+                    {noteOpen[student.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />} 관찰 메모 추가 (선택)
                   </button>
                   {noteOpen[student.id] && (
                     <textarea
@@ -398,6 +400,45 @@ const PrescriptionView = ({ p, student, onShare }) => {
   return (
   <div style={{ borderTop: '1px dashed #e6eaf1', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
     {p.summary && <Section icon={<Target size={15} />} title="관찰 요약" color="#0b1224">{p.summary}</Section>}
+    <div className="cp-acts-title">실천 3가지</div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      {(p.actions || []).map((a, i) => (
+        <div key={i} style={{ background: '#f8fafc', borderLeft: `4px solid ${compColor(a.competency)}`, borderRadius: '0 12px 12px 0', padding: '10px 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 800, color: '#0b1224', fontSize: '0.95rem' }}>{i + 1}. {a.title}</span>
+            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: compColor(a.competency), background: `${compColor(a.competency)}14`, padding: '2px 7px', borderRadius: '8px' }}>{a.competency}</span>
+            {a.peers?.length > 0 && <span style={{ fontSize: '0.7rem', color: '#5b6678' }}><Users size={11} style={{ verticalAlign: '-2px' }} /> {a.peers.join(', ')}</span>}
+          </div>
+          {a.how && <div style={{ fontSize: '0.86rem', color: '#334155', lineHeight: 1.6, marginTop: '4px', wordBreak: 'keep-all' }}>{a.how}</div>}
+          {a.script && <div className="cp-say">{a.script}</div>}
+          {(a.resource || a.standard || a.moral) && (
+            <details className="cp-ref">
+              <summary>자료·근거</summary>
+              {a.resource && <div>자료: {a.resource}</div>}
+              {a.standard && <div>[{a.standard}] {standardByCode(a.standard)?.text || ''}</div>}
+              {a.moral && <div>도덕 [{a.moral}] {moralByCode(a.moral)?.text || ''}</div>}
+            </details>
+          )}
+          {flagsOf(a, i).map((f, k) => (
+            <div key={k} style={{ marginTop: '8px', fontSize: '0.78rem', color: '#8f3d1c', background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '8px', padding: '6px 10px', lineHeight: 1.5, display: 'flex', gap: '6px' }}>
+              <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
+              <span><b>{f.code === 'secret' ? '이 말은 쓰지 마세요' : '학급 전체로 하지 마세요'}</b> — {f.message}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+
+    {p.peerPlan && <Section icon={<Users size={15} />} title="또래 연결 · 자리/모둠 제안" color="#c8601a">{p.peerPlan}</Section>}
+    {p.caution && <Section icon={<ShieldAlert size={15} />} title="피해야 할 접근" color="#b42318">{p.caution}</Section>}
+    {p.checkpoints?.length > 0 && (
+      <Section icon={<ClipboardCheck size={15} />} title="1주 후 확인 지표" color="#2f62d8">
+        {p.checkpoints.map((c, i) => <div key={i}>☐ {c}</div>)}
+      </Section>
+    )}
+    <details className="cp-more">
+      <summary>배경과 근거 (가설 · 강점 · 초점 역량 · 성취기준)</summary>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '10px' }}>
     {p.hypothesis && <Section icon={<MessageCircle size={15} />} title="조심스러운 가설" color="#6d55c9">{p.hypothesis}</Section>}
     {p.strengths && <Section icon={<Sparkles size={15} />} title="강점·관계 자원" color="#2f9e5b">{p.strengths}</Section>}
 
@@ -412,29 +453,6 @@ const PrescriptionView = ({ p, student, onShare }) => {
       </div>
     )}
 
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {(p.actions || []).map((a, i) => (
-        <div key={i} style={{ background: '#f8fafc', borderLeft: `4px solid ${compColor(a.competency)}`, borderRadius: '0 12px 12px 0', padding: '10px 14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 800, color: '#0b1224', fontSize: '0.95rem' }}>{i + 1}. {a.title}</span>
-            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: compColor(a.competency), background: `${compColor(a.competency)}14`, padding: '2px 7px', borderRadius: '8px' }}>{a.competency}</span>
-            {a.peers?.length > 0 && <span style={{ fontSize: '0.7rem', color: '#5b6678' }}><Users size={11} style={{ verticalAlign: '-2px' }} /> {a.peers.join(', ')}</span>}
-          </div>
-          {a.how && <div style={{ fontSize: '0.86rem', color: '#334155', lineHeight: 1.6, marginTop: '4px', wordBreak: 'keep-all' }}>{a.how}</div>}
-          {a.script && <div style={{ fontSize: '0.85rem', color: '#2b6cb0', marginTop: '6px', fontStyle: 'italic', lineHeight: 1.5 }}>"{a.script}"</div>}
-          {a.resource && <div style={{ fontSize: '0.75rem', color: '#5b6678', marginTop: '4px' }}>자료: {a.resource}</div>}
-          {a.standard && <div style={{ fontSize: '0.72rem', color: '#6d55c9', marginTop: '2px' }} title={standardByCode(a.standard)?.text || ''}>[{a.standard}] {standardByCode(a.standard)?.text || ''}</div>}
-          {a.moral && <div style={{ fontSize: '0.72rem', color: '#2f855a', marginTop: '2px' }} title={moralByCode(a.moral)?.text || ''}>도덕 [{a.moral}] {moralByCode(a.moral)?.text || ''}</div>}
-          {flagsOf(a, i).map((f, k) => (
-            <div key={k} style={{ marginTop: '8px', fontSize: '0.78rem', color: '#8f3d1c', background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '8px', padding: '6px 10px', lineHeight: 1.5, display: 'flex', gap: '6px' }}>
-              <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
-              <span><b>{f.code === 'secret' ? '이 말은 쓰지 마세요' : '학급 전체로 하지 마세요'}</b> — {f.message}</span>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-
     {p.standards?.length > 0 && (
       <div style={{ background: '#f5f3fb', border: '1px solid #ddd6f3', borderRadius: '10px', padding: '8px 12px', fontSize: '0.78rem', color: '#4b3a94', lineHeight: 1.55 }}>
         <b>근거 성취기준 · 서울 사회정서교육{p.gradeLabel ? ` ${p.gradeLabel}` : ''}</b>
@@ -448,13 +466,8 @@ const PrescriptionView = ({ p, student, onShare }) => {
       </div>
     )}
 
-    {p.peerPlan && <Section icon={<Users size={15} />} title="또래 연결 · 자리/모둠 제안" color="#c8601a">{p.peerPlan}</Section>}
-    {p.caution && <Section icon={<ShieldAlert size={15} />} title="피해야 할 접근" color="#b42318">{p.caution}</Section>}
-    {p.checkpoints?.length > 0 && (
-      <Section icon={<ClipboardCheck size={15} />} title="1주 후 확인 지표" color="#2f62d8">
-        {p.checkpoints.map((c, i) => <div key={i}>☐ {c}</div>)}
-      </Section>
-    )}
+      </div>
+    </details>
     {p.escalation && <div style={{ fontSize: '0.78rem', color: '#5b6678', borderTop: '1px solid #f0f3f8', paddingTop: '8px' }}>연계 기준: {p.escalation}</div>}
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
       {onShare && (
