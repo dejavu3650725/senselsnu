@@ -3,9 +3,9 @@ import { ArrowRight } from 'lucide-react';
 import { assessClass } from '../utils/studentSignals';
 
 const TIER_STYLE = {
-  urgent: { label: '긴급', color: '#c53030', bg: '#fff5f5', border: '#feb2b2' },
-  high: { label: '높음', color: '#c05621', bg: '#fffaf0', border: '#fbd38d' },
-  watch: { label: '관심', color: '#b7791f', bg: '#fffff0', border: '#f6e05e' },
+  urgent: { label: '긴급', color: '#b42318', bg: '#fdf3f2', border: '#f3c7c3' },
+  high: { label: '높음', color: '#b3541a', bg: '#fbf7ea', border: '#eedfb0' },
+  watch: { label: '관심', color: '#a8710f', bg: '#fbf7ea', border: '#eedfb0' },
 };
 
 /**
@@ -65,7 +65,7 @@ const InterventionTable = ({ studentsData = [], onOpenPrescription }) => {
                     </span>
                   ))}
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#2d3748', lineHeight: 1.45, wordBreak: 'keep-all' }}>
+                <div style={{ fontSize: '0.82rem', color: '#0b1224', lineHeight: 1.45, wordBreak: 'keep-all' }}>
                   <b style={{ color: t.color }}>추천:</b> {r.quickAction}
                 </div>
                 {onOpenPrescription && (

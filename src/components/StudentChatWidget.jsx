@@ -10,7 +10,7 @@ const StudentChatWidget = () => {
     <div className="chat-widget">
       <div className="chat-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ width: 8, height: 8, background: '#48bb78', borderRadius: '50%' }}></div>
+          <div style={{ width: 8, height: 8, background: '#3fae6a', borderRadius: '50%' }}></div>
           학생 시점
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>

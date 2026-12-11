@@ -1,5 +1,5 @@
 /* 글꼴은 사이트 안에 넣어 둔다 (학교 망에서 바깥 글꼴 서버가 막혀도 그대로 보이게). SUIT, SIL OFL. */
-@font-face { font-family: 'SUIT'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('/fonts/suit/SUIT-Variable.woff2') format('woff2-variations'), url('/fonts/suit/SUIT-Variable.woff2') format('woff2'); }
+@font-face { font-family: 'SUIT'; font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-218F, U+2200-FFFF; /* 화살표(→ ⇄)는 기본 글꼴로 */ src: url('/fonts/suit/SUIT-Variable.woff2') format('woff2-variations'), url('/fonts/suit/SUIT-Variable.woff2') format('woff2'); }
 
 /* =====================================================================
    SEN-SEL 디자인 시스템
@@ -1235,3 +1235,10 @@ b, strong { font-weight: 700; }
 .iv-tier::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .iv-sig { font-size: 0.72rem; font-weight: 600; background: var(--surface-3); border-radius: 6px; padding: 2px 7px; color: var(--text-main); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .mood-bar, .live-dot { animation: none; } }
+
+/* 메뉴 화면 머리글: 제목 옆 아이콘 상자를 걷고, 제목과 설명을 왼쪽 끝에 맞춘다 */
+.vh-ic { display: none; }
+.dashboard-content > .glass-card, .dashboard-content > div > .glass-card { padding: 26px 28px !important; border-radius: 18px; }
+.dashboard-content .glass-card.widget.sg { padding: 0 !important; }
+.dashboard-content .glass-card.widget { padding: 20px 22px !important; }
+.dashboard-content h2 + p, .dashboard-content h2 + div { font-size: 0.9rem !important; }

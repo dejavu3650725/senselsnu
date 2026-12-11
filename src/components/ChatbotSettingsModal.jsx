@@ -96,17 +96,17 @@ const ChatbotSettingsModal = ({ onClose, onSaved }) => {
   const toneObj = TONES.find(t => t.key === config.tone) || TONES[0];
   const topicLabels = TOPICS.filter(t => config.focusTopics.includes(t.key)).map(t => t.label);
 
-  const sectionLabel = { display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#2d3748', fontSize: '0.95rem' };
-  const inputStyle = { width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', outline: 'none', fontFamily: 'inherit', fontSize: '0.95rem' };
+  const sectionLabel = { display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#0b1224', fontSize: '0.95rem' };
+  const inputStyle = { width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #d3dae5', outline: 'none', fontFamily: 'inherit', fontSize: '0.95rem' };
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 }}>
-      <div style={{ background: 'white', padding: '28px 32px', borderRadius: '24px', width: '92%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+      <div style={{ background: 'white', padding: '28px 32px', borderRadius: '18px', width: '92%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <h2 style={{ margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.4rem' }}>
             <Settings size={24} color="var(--primary-color)" /> 챗봇 설정
           </h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={24} color="#a0aec0" /></button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={24} color="#94a0b3" /></button>
         </div>
         <p style={{ color: 'var(--text-muted)', marginBottom: '20px', lineHeight: 1.6, fontSize: '0.92rem' }}>
           프롬프트를 쓰실 필요 없습니다. 아래 몇 가지만 고르면, 챗봇이 <b>학생마다</b> 오늘 기분·대화 단계·이전 이력에 맞춰 대화를 이끕니다
@@ -114,7 +114,7 @@ const ChatbotSettingsModal = ({ onClose, onSaved }) => {
         </p>
 
         {/* 미리보기 */}
-        <div style={{ background: '#f0fff4', border: '1px solid #c6f6d5', borderRadius: '14px', padding: '12px 16px', marginBottom: '20px', fontSize: '0.88rem', color: '#276749', display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+        <div style={{ background: '#f1f8f4', border: '1px solid #d7ebde', borderRadius: '14px', padding: '12px 16px', marginBottom: '20px', fontSize: '0.88rem', color: '#1f6b43', display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
           <MessageCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
           <div>
             <b>'{config.botName || '나무'}'</b>이(가) <b>{toneObj.label}</b> 말투로, <b>{topicLabels.join('·')}</b>을(를) 중심으로 대화합니다.
@@ -152,21 +152,21 @@ const ChatbotSettingsModal = ({ onClose, onSaved }) => {
             <label style={sectionLabel}>말투</label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
               {TONES.map(t => (
-                <button key={t.key} onClick={() => setConfig(c => ({ ...c, tone: t.key }))} style={{ padding: '10px 8px', borderRadius: '12px', border: config.tone === t.key ? '2px solid var(--primary-color)' : '1px solid #e2e8f0', background: config.tone === t.key ? 'var(--primary-light)' : 'white', cursor: 'pointer', textAlign: 'left' }}>
-                  <div style={{ fontWeight: 'bold', color: '#2d3748', fontSize: '0.9rem' }}>{t.label}</div>
-                  <div style={{ fontSize: '0.75rem', color: '#718096', marginTop: '2px' }}>{t.desc}</div>
+                <button key={t.key} onClick={() => setConfig(c => ({ ...c, tone: t.key }))} style={{ padding: '10px 8px', borderRadius: '12px', border: config.tone === t.key ? '2px solid var(--primary-color)' : '1px solid #e6eaf1', background: config.tone === t.key ? 'var(--primary-light)' : 'white', cursor: 'pointer', textAlign: 'left' }}>
+                  <div style={{ fontWeight: 'bold', color: '#0b1224', fontSize: '0.9rem' }}>{t.label}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#5b6678', marginTop: '2px' }}>{t.desc}</div>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label style={sectionLabel}>이번 시기 관심 주제 <span style={{ fontWeight: 'normal', color: '#a0aec0', fontSize: '0.8rem' }}>(여러 개 선택)</span></label>
+            <label style={sectionLabel}>이번 시기 관심 주제 <span style={{ fontWeight: 'normal', color: '#94a0b3', fontSize: '0.8rem' }}>(여러 개 선택)</span></label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {TOPICS.map(t => {
                 const on = config.focusTopics.includes(t.key);
                 return (
-                  <button key={t.key} onClick={() => toggleTopic(t.key)} style={{ padding: '8px 14px', borderRadius: '20px', border: on ? '2px solid var(--primary-color)' : '1px solid #e2e8f0', background: on ? 'var(--primary-light)' : 'white', color: on ? 'var(--primary-color)' : '#4a5568', fontWeight: 'bold', fontSize: '0.88rem', cursor: 'pointer' }}>
+                  <button key={t.key} onClick={() => toggleTopic(t.key)} style={{ padding: '8px 14px', borderRadius: '16px', border: on ? '2px solid var(--primary-color)' : '1px solid #e6eaf1', background: on ? 'var(--primary-light)' : 'white', color: on ? 'var(--primary-color)' : '#334155', fontWeight: 'bold', fontSize: '0.88rem', cursor: 'pointer' }}>
                     {t.emoji} {t.label}
                   </button>
                 );
@@ -175,76 +175,76 @@ const ChatbotSettingsModal = ({ onClose, onSaved }) => {
           </div>
 
           <div>
-            <label style={sectionLabel}>학급 상황 메모 <span style={{ fontWeight: 'normal', color: '#a0aec0', fontSize: '0.8rem' }}>(선택 · 한두 문장)</span></label>
+            <label style={sectionLabel}>학급 상황 메모 <span style={{ fontWeight: 'normal', color: '#94a0b3', fontSize: '0.8rem' }}>(선택 · 한두 문장)</span></label>
             <textarea value={config.classNote} onChange={e => setConfig(c => ({ ...c, classNote: e.target.value.slice(0, 500) }))} placeholder="예) 이번 주 체험학습 다녀옴 / 최근 모둠 활동에서 다툼이 있었음 / 전학생이 한 명 왔음" style={{ ...inputStyle, minHeight: '64px', resize: 'vertical' }} />
           </div>
 
           <div>
             <label style={sectionLabel}>지켜야 할 규칙</label>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem', color: '#4a5568' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem', color: '#334155' }}>
               {[['noStudyNag', '공부·숙제 잔소리 하지 않기'], ['noScolding', '훈계·다그침·다른 학생과 비교 금지'], ['noPersonalInfo', '개인정보(주소·전화번호 등) 묻지 않기']].map(([k, label]) => (
                 <label key={k} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                   <input type="checkbox" checked={config.rules[k] !== false} onChange={e => setConfig(c => ({ ...c, rules: { ...c.rules, [k]: e.target.checked } }))} /> {label}
                 </label>
               ))}
               <input value={config.customRule} onChange={e => setConfig(c => ({ ...c, customRule: e.target.value.slice(0, 300) }))} placeholder="추가 규칙 (선택) 예) 특정 학생 이름을 먼저 언급하지 말 것" style={{ ...inputStyle, marginTop: '4px' }} />
-              <input value={config.profanityReply} onChange={e => setConfig(c => ({ ...c, profanityReply: e.target.value.slice(0, 200) }))} placeholder="욕설을 쓰면 할 말 (선택) 예) 그런 말은 나무가 들으면 슬퍼. 다른 말로 다시 해줄래?" style={{ ...inputStyle, background: '#fff5f5', border: '1px solid #fc8181' }} />
+              <input value={config.profanityReply} onChange={e => setConfig(c => ({ ...c, profanityReply: e.target.value.slice(0, 200) }))} placeholder="욕설을 쓰면 할 말 (선택) 예) 그런 말은 나무가 들으면 슬퍼. 다른 말로 다시 해줄래?" style={{ ...inputStyle, background: '#fdf3f2', border: '1px solid #fc8181' }} />
             </div>
           </div>
 
           {/* 수집 범위 · 사용량 */}
-          <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px 16px', background: '#f8fafc', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ border: '1px solid #e6eaf1', borderRadius: '14px', padding: '14px 16px', background: '#f8fafc', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
-              <div style={{ fontWeight: 'bold', color: '#2d3748', fontSize: '0.95rem' }}>수집 범위</div>
+              <div style={{ fontWeight: 'bold', color: '#0b1224', fontSize: '0.95rem' }}>수집 범위</div>
               <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
                 {[[true, '관계 + 갈등 신호', '긍정 지목과 함께 학생이 스스로 말한 갈등·외로움 신호도 기록'], [false, '긍정 지목만', '갈등 신호는 기록하지 않고 대화로만 다룸 (위기 알림은 유지)']].map(([val, label, desc]) => (
-                  <button key={String(val)} onClick={() => setConfig(c => ({ ...c, collectConflicts: val }))} style={{ flex: 1, padding: '10px 10px', borderRadius: '12px', textAlign: 'left', border: (config.collectConflicts !== false) === val ? '2px solid var(--primary-color)' : '1px solid #e2e8f0', background: (config.collectConflicts !== false) === val ? 'var(--primary-light)' : 'white', cursor: 'pointer' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '0.88rem', color: '#2d3748' }}>{label}</div>
-                    <div style={{ fontSize: '0.74rem', color: '#718096', marginTop: '2px', lineHeight: 1.4 }}>{desc}</div>
+                  <button key={String(val)} onClick={() => setConfig(c => ({ ...c, collectConflicts: val }))} style={{ flex: 1, padding: '10px 10px', borderRadius: '12px', textAlign: 'left', border: (config.collectConflicts !== false) === val ? '2px solid var(--primary-color)' : '1px solid #e6eaf1', background: (config.collectConflicts !== false) === val ? 'var(--primary-light)' : 'white', cursor: 'pointer' }}>
+                    <div style={{ fontWeight: 'bold', fontSize: '0.88rem', color: '#0b1224' }}>{label}</div>
+                    <div style={{ fontSize: '0.74rem', color: '#5b6678', marginTop: '2px', lineHeight: 1.4 }}>{desc}</div>
                   </button>
                 ))}
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#a0aec0', marginTop: '6px', lineHeight: 1.5 }}>갈등 신호는 어느 모드에서든 '학생의 주관적 보고'로 표시되며, 프로그램이 사실 여부를 판정하지 않습니다.</div>
+              <div style={{ fontSize: '0.76rem', color: '#94a0b3', marginTop: '6px', lineHeight: 1.5 }}>갈등 신호는 어느 모드에서든 '학생의 주관적 보고'로 표시되며, 프로그램이 사실 여부를 판정하지 않습니다.</div>
             </div>
             <div>
-              <div style={{ fontWeight: 'bold', color: '#2d3748', fontSize: '0.95rem' }}>학생 1명당 하루 대화 상한</div>
+              <div style={{ fontWeight: 'bold', color: '#0b1224', fontSize: '0.95rem' }}>학생 1명당 하루 대화 상한</div>
               <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
                 {[[20, '20턴'], [30, '30턴 (기본)'], [50, '50턴'], [0, '무제한']].map(([val, label]) => (
-                  <button key={val} onClick={() => setConfig(c => ({ ...c, dailyTurnLimit: val }))} style={{ padding: '8px 14px', borderRadius: '10px', border: (config.dailyTurnLimit ?? 30) === val ? '2px solid var(--primary-color)' : '1px solid #e2e8f0', background: (config.dailyTurnLimit ?? 30) === val ? 'var(--primary-light)' : 'white', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', color: '#2d3748' }}>{label}</button>
+                  <button key={val} onClick={() => setConfig(c => ({ ...c, dailyTurnLimit: val }))} style={{ padding: '8px 14px', borderRadius: '10px', border: (config.dailyTurnLimit ?? 30) === val ? '2px solid var(--primary-color)' : '1px solid #e6eaf1', background: (config.dailyTurnLimit ?? 30) === val ? 'var(--primary-light)' : 'white', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', color: '#0b1224' }}>{label}</button>
                 ))}
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#a0aec0', marginTop: '6px', lineHeight: 1.5 }}>상한에 가까워지면 챗봇이 스스로 대화를 정리하고, 도달하면 "내일 또 이야기하자"로 따뜻하게 닫습니다. 한 학생이 쉬는 시간마다 매달리는 것을 막고, 필요한 학생에게는 넉넉히 열어 둘 수 있습니다.</div>
+              <div style={{ fontSize: '0.76rem', color: '#94a0b3', marginTop: '6px', lineHeight: 1.5 }}>상한에 가까워지면 챗봇이 스스로 대화를 정리하고, 도달하면 "내일 또 이야기하자"로 따뜻하게 닫습니다. 한 학생이 쉬는 시간마다 매달리는 것을 막고, 필요한 학생에게는 넉넉히 열어 둘 수 있습니다.</div>
             </div>
           </div>
 
           {/* 학교 절차: 학운위 심의 → 보호자 동의서 */}
-          <div style={{ border: `2px solid ${config.committeeApproved && config.consentCollected ? '#9ae6b4' : '#e2e8f0'}`, borderRadius: '14px', padding: '14px 16px', background: config.committeeApproved && config.consentCollected ? '#f0fff4' : '#f8fafc' }}>
-            <div style={{ fontWeight: 'bold', color: '#2d3748', fontSize: '0.95rem', marginBottom: '6px' }}>🏫 학교 절차 {config.committeeApproved && config.consentCollected ? '(완료)' : ''}</div>
-            <div style={{ fontSize: '0.8rem', color: '#718096', lineHeight: 1.55, marginBottom: '8px' }}>
+          <div style={{ border: `2px solid ${config.committeeApproved && config.consentCollected ? '#bfe0cb' : '#e6eaf1'}`, borderRadius: '14px', padding: '14px 16px', background: config.committeeApproved && config.consentCollected ? '#f1f8f4' : '#f8fafc' }}>
+            <div style={{ fontWeight: 'bold', color: '#0b1224', fontSize: '0.95rem', marginBottom: '6px' }}>🏫 학교 절차 {config.committeeApproved && config.consentCollected ? '(완료)' : ''}</div>
+            <div style={{ fontSize: '0.8rem', color: '#5b6678', lineHeight: 1.55, marginBottom: '8px' }}>
               현재 운영 방식: <b>학교운영위원회 심의 → 보호자 안내문·동의서 배부·수합 → 운영</b>. 별도 인증이나 등록 없이 이 두 단계면 학급에서 운영할 수 있습니다. 동의서는 [보호자 안내문]에서 인쇄합니다.
             </div>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', marginBottom: '6px' }}>
               <input type="checkbox" checked={!!config.committeeApproved} onChange={e => setConfig(c => ({ ...c, committeeApproved: e.target.checked }))} style={{ marginTop: '3px' }} />
-              <div style={{ fontSize: '0.85rem', color: '#2d3748' }}><b>학교운영위원회 심의 완료</b> <span style={{ color: '#718096' }}>— 안내문에 "학교운영위원회 심의를 거쳐 운영"이 표기됩니다.</span></div>
+              <div style={{ fontSize: '0.85rem', color: '#0b1224' }}><b>학교운영위원회 심의 완료</b> <span style={{ color: '#5b6678' }}>— 안내문에 "학교운영위원회 심의를 거쳐 운영"이 표기됩니다.</span></div>
             </label>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer' }}>
               <input type="checkbox" checked={!!config.consentCollected} onChange={e => setConfig(c => ({ ...c, consentCollected: e.target.checked }))} style={{ marginTop: '3px' }} />
-              <div style={{ fontSize: '0.85rem', color: '#2d3748' }}><b>보호자 동의서 수합 완료</b> <span style={{ color: '#718096' }}>— 동의하지 않은 학생은 [학생 관리]에서 제외하거나 참여시키지 마세요.</span></div>
+              <div style={{ fontSize: '0.85rem', color: '#0b1224' }}><b>보호자 동의서 수합 완료</b> <span style={{ color: '#5b6678' }}>— 동의하지 않은 학생은 [학생 관리]에서 제외하거나 참여시키지 마세요.</span></div>
             </label>
           </div>
 
-          <div style={{ border: '1px solid #c6f6d5', background: '#f0fff4', borderRadius: '14px', padding: '12px 14px', fontSize: '0.84rem', color: '#276749', lineHeight: 1.55 }}>
+          <div style={{ border: '1px solid #d7ebde', background: '#f1f8f4', borderRadius: '14px', padding: '12px 14px', fontSize: '0.84rem', color: '#1f6b43', lineHeight: 1.55 }}>
             🔒 <b>대화 원문은 저장하지 않습니다.</b> 학생이 나무와 나눈 말은 어디에도 남지 않고, 지목·갈등·외로움·기분·기술 신호만 기록됩니다. 위기 알림(5개 중대 범주)이 뜬 대화의 전후 발화만 아동 보호 목적으로 담임에게 표시됩니다. 이 설정은 바꿀 수 없습니다.
           </div>
 
           {/* 고급: 직접 지침 (구버전 P-TISER) */}
-          <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
-            <button onClick={() => setShowAdvanced(v => !v)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: '#f8fafc', border: 'none', cursor: 'pointer', color: '#718096', fontSize: '0.85rem', textAlign: 'left' }}>
+          <div style={{ border: '1px solid #e6eaf1', borderRadius: '12px', overflow: 'hidden' }}>
+            <button onClick={() => setShowAdvanced(v => !v)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: '#f8fafc', border: 'none', cursor: 'pointer', color: '#5b6678', fontSize: '0.85rem', textAlign: 'left' }}>
               {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />} 고급: 직접 지침 쓰기 (선택 — 비워 두어도 됩니다)
             </button>
             {showAdvanced && (
               <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <p style={{ margin: 0, fontSize: '0.8rem', color: '#a0aec0' }}>여기 적은 내용은 위 설정에 '참고 지침'으로 덧붙습니다. 학생 맞춤 대화 흐름은 그대로 유지됩니다.</p>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: '#94a0b3' }}>여기 적은 내용은 위 설정에 '참고 지침'으로 덧붙습니다. 학생 맞춤 대화 흐름은 그대로 유지됩니다.</p>
                 {[['persona', '역할'], ['task', '임무'], ['information', '배경 지식'], ['style', '응답 스타일'], ['restriction', '제한 사항']].map(([k, label]) => (
                   <input key={k} value={ptiser[k] || ''} onChange={e => setPtiser(p => ({ ...p, [k]: e.target.value }))} placeholder={label} style={{ ...inputStyle, padding: '9px 12px', fontSize: '0.88rem' }} />
                 ))}
@@ -254,7 +254,7 @@ const ChatbotSettingsModal = ({ onClose, onSaved }) => {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '22px' }}>
-          <button onClick={onClose} style={{ padding: '12px 24px', background: '#e2e8f0', color: '#4a5568', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>취소</button>
+          <button onClick={onClose} style={{ padding: '12px 24px', background: '#e6eaf1', color: '#334155', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>취소</button>
           <button onClick={handleSave} disabled={isSaving} style={{ padding: '12px 24px', background: 'var(--primary-color)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: isSaving ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Save size={20} /> {isSaving ? '저장 중...' : '저장'}
           </button>

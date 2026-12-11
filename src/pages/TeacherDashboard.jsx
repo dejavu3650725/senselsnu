@@ -196,7 +196,7 @@ const TeacherDashboard = () => {
     ) {
       const latest = urgentAlerts[0];
       try {
-        new Notification('🚨 SEN-SEL 긴급 알림', { body: `${latest.name} 학생: ${latest.reason}` });
+        new Notification('SEN-SEL 긴급 알림', { body: `${latest.name} 학생: ${latest.reason}` });
       } catch (e) { /* 일부 브라우저 미지원 */ }
     }
     prevAlertCountRef.current = urgentAlerts.length;
@@ -251,11 +251,11 @@ const TeacherDashboard = () => {
         
         <div className="dashboard-content">
           {indexError && (
-            <div role="alert" style={{ marginBottom: '16px', background: '#fffaf0', border: '1px solid #dd6b20', borderRadius: '12px', padding: '12px 16px', color: '#9c4221', fontSize: '0.9rem', lineHeight: 1.5 }}>
-              ⚠️ {indexError}
+            <div role="alert" style={{ marginBottom: '16px', background: '#fbf7ea', border: '1px solid #c8601a', borderRadius: '12px', padding: '12px 16px', color: '#8f3d1c', fontSize: '0.9rem', lineHeight: 1.5 }}>
+              {indexError}
             </div>
           )}
-          {/* 🚨 긴급 알림(Red Alert) 배너 - 어떤 메뉴에서든 최상단 표시 */}
+          {/* 긴급 알림(Red Alert) 배너 - 어떤 메뉴에서든 최상단 표시 */}
           {urgentAlerts.length > 0 && (
             <div className={`alert-box${activeMenu !== '대시보드' && !alertOpen ? ' is-compact' : ''}`}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
@@ -269,7 +269,7 @@ const TeacherDashboard = () => {
                 {typeof Notification !== 'undefined' && Notification.permission === 'default' && (
                   <button
                     onClick={() => Notification.requestPermission()}
-                    style={{ padding: '6px 12px', borderRadius: '10px', border: '1px solid #e53e3e', background: 'white', color: '#c53030', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}
+                    style={{ padding: '6px 12px', borderRadius: '10px', border: '1px solid #d92d20', background: 'white', color: '#b42318', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}
                   >
                     브라우저 알림 켜기
                   </button>
@@ -279,27 +279,27 @@ const TeacherDashboard = () => {
                 {urgentAlerts.map((a, idx) => (
                   <div key={`${a.studentId}-${idx}`} className="alert-row">
                     <span style={{ fontSize: '1.4rem' }}>{a.avatar || '👤'}</span>
-                    <b style={{ color: '#2d3748' }}>{a.name}</b>
-                    <span style={{ color: '#c53030', fontWeight: 600 }}>{a.reason}</span>
-                    <span style={{ color: '#a0aec0', fontSize: '0.85rem' }}>{formatAlertTime(a.timestamp)}</span>
+                    <b style={{ color: '#0b1224' }}>{a.name}</b>
+                    <span style={{ color: '#b42318', fontWeight: 600 }}>{a.reason}</span>
+                    <span style={{ color: '#94a0b3', fontSize: '0.85rem' }}>{formatAlertTime(a.timestamp)}</span>
                     <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
                       <input
                         value={ackNotes[a.studentId] || ''}
                         onChange={e => setAckNotes(prev => ({ ...prev, [a.studentId]: e.target.value }))}
                         placeholder="조치 메모 (예: 면담, 보호자 통화)"
-                        style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #feb2b2', fontSize: '0.82rem', minWidth: '220px' }}
+                        style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #f3c7c3', fontSize: '0.82rem', minWidth: '220px' }}
                       />
                       <button
                         onClick={() => handleAckAlert(a.studentId, a.timestamp)}
-                        style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', background: '#e53e3e', color: 'white', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', background: '#d92d20', color: 'white', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', whiteSpace: 'nowrap' }}
                       >
                         확인·조치 기록
                       </button>
                     </div>
                     {a.excerpt && (
-                      <details style={{ flexBasis: '100%', fontSize: '0.82rem', color: '#4a5568' }}>
-                        <summary style={{ cursor: 'pointer', color: '#9c4221', fontWeight: 600 }}>대화 전후 보기</summary>
-                        <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: '6px 0 0 0', background: '#fffaf0', padding: '8px 10px', borderRadius: '8px', lineHeight: 1.5 }}>{a.excerpt}</pre>
+                      <details style={{ flexBasis: '100%', fontSize: '0.82rem', color: '#334155' }}>
+                        <summary style={{ cursor: 'pointer', color: '#8f3d1c', fontWeight: 600 }}>대화 전후 보기</summary>
+                        <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: '6px 0 0 0', background: '#fbf7ea', padding: '8px 10px', borderRadius: '8px', lineHeight: 1.5 }}>{a.excerpt}</pre>
                       </details>
                     )}
                   </div>
@@ -315,7 +315,7 @@ const TeacherDashboard = () => {
             <h1 className="dashboard-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               {(activeClass?.className || teacherProfile.className || '우리 반')}
               <span style={{ fontWeight: 500, color: 'var(--text-muted)', fontSize: '1rem' }}>관계망 · 정서 건강</span>
-              {activeClass?.isDemo && <span className="chip" style={{ color: '#6b46c1', background: '#faf5ff', borderColor: '#d6bcfa' }}>체험 학급</span>}
+              {activeClass?.isDemo && <span className="chip" style={{ color: '#5b45b0', background: '#f5f3fb', borderColor: '#ddd6f3' }}>체험 학급</span>}
             </h1>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
               {new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })} · 학생 {studentsData.length}명

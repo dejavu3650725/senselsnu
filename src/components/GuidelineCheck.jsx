@@ -6,7 +6,7 @@ import { auth, db } from '../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { GUIDE, VALUE_META, valueName, guideLevelOf, guideLevelLabel, schoolLevelGen } from '../utils/aiGuideline';
 
-const STATUS_COLOR = { '충족': '#2f855a', '부분 충족': '#b7791f', '충족(절차)': '#2f855a' };
+const STATUS_COLOR = { '충족': '#2f855a', '부분 충족': '#a8710f', '충족(절차)': '#2f855a' };
 
 /**
  * 도입 점검 — 서울시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인 v1.0」 기준으로
@@ -126,7 +126,7 @@ const GuidelineCheck = ({ teacherProfile, onSaved, classCode, studentsData = [] 
           <div className="gc-meta">{GUIDE.meta.publisher} 「{GUIDE.meta.title}」 {GUIDE.meta.published} · {guideLevelLabel(level)}{saving && ' · 저장 중…'}</div>
         </div>
         <button className={`gc-status ${schoolDone ? 'done' : ''}`} disabled={saving} onClick={() => setSchoolDone(!schoolDone)} title={schoolDone ? '클릭하면 완료 표시를 해제합니다' : '학운위 심의와 보호자 동의를 이미 마쳤다면 클릭'}>
-          {schoolDone ? '✅ 학교 절차 완료' : '학교 절차를 이미 마쳤어요'}
+          {schoolDone ? '학교 절차 완료' : '학교 절차를 이미 마쳤어요'}
         </button>
       </div>
       <div className="gc-class">센셀은 학생 개인정보를 처리하는 <b>학습지원 소프트웨어</b>이므로 <b>학운위 심의</b>와 <b>보호자 사전 동의</b>가 필요합니다. 교육용 AI로 분류되며 학생 실명은 AI에 전송되지 않습니다.</div>
@@ -199,7 +199,7 @@ const GuidelineCheck = ({ teacherProfile, onSaved, classCode, studentsData = [] 
                 const st = GUIDE.senselCompliance.mandatoryCriteriaStatus.find(x => x.n === c.n);
                 return (
                   <div key={c.n} className="gc-crit-row">
-                    <div className="gc-crit-head"><b>{c.n}. {c.name}</b><span className="gc-crit-st" style={{ color: STATUS_COLOR[st?.status] || '#718096' }}>{st?.status}</span></div>
+                    <div className="gc-crit-head"><b>{c.n}. {c.name}</b><span className="gc-crit-st" style={{ color: STATUS_COLOR[st?.status] || '#5b6678' }}>{st?.status}</span></div>
                     <ul>{c.items.map((it, i) => <li key={i}>{it}</li>)}</ul>
                     <div className="gc-crit-how">→ {st?.how}</div>
                   </div>

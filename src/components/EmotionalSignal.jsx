@@ -31,18 +31,18 @@ const EmotionalSignal = ({ studentsData = [] }) => {
 
   // 현재 학급 상태 결정
   let currentStatus = '알 수 없음';
-  let statusColor = '#a0aec0';
+  let statusColor = '#94a0b3';
   
   if (total > 0) {
     if (badPercent >= 30) {
       currentStatus = '빨강 (개입 필요)';
-      statusColor = '#e53e3e';
+      statusColor = '#d92d20';
     } else if (normalPercent >= 50 || badPercent > 0) {
       currentStatus = '노랑 (주의 요망)';
-      statusColor = '#ecc94b';
+      statusColor = '#e0b02a';
     } else {
       currentStatus = '초록 (안정적)';
-      statusColor = '#48bb78';
+      statusColor = '#3fae6a';
     }
   }
 

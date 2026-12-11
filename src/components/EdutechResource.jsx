@@ -5,7 +5,7 @@ const EdutechResource = () => {
   const resources = [
     {
       title: '감정 단어 사전 (무료 워크시트)',
-      icon: <Star size={24} color="#ecc94b" />,
+      icon: <Star size={24} color="#e0b02a" />,
       desc: '아이들이 감정을 세분화해서 인지하도록 돕는 것은 SEL의 핵심입니다.',
       links: [
         {
@@ -36,7 +36,7 @@ const EdutechResource = () => {
     },
     {
       title: '평화로운 교실 만들기 (영상 자료)',
-      icon: <PlayCircle size={24} color="#e53e3e" />,
+      icon: <PlayCircle size={24} color="#d92d20" />,
       desc: '비폭력 대화(NVC)와 갈등 해결을 다루는 시청각 자료입니다.',
       links: [
         {
@@ -55,7 +55,7 @@ const EdutechResource = () => {
     },
     {
       title: '디지털 마음 챙김 (명상 앱 추천)',
-      icon: <ShieldCheck size={24} color="#48bb78" />,
+      icon: <ShieldCheck size={24} color="#3fae6a" />,
       desc: '수업 전 짧은 명상은 집중력 향상에 큰 도움을 줍니다.',
       links: [
         {
@@ -74,7 +74,7 @@ const EdutechResource = () => {
     },
     {
       title: '학급 보상 시스템 툴',
-      icon: <Trophy size={24} color="#4a90e2" />,
+      icon: <Trophy size={24} color="#2f62d8" />,
       desc: '긍정적인 행동을 강화하고 학급 분위기를 띄우는 게이미피케이션 툴입니다.',
       links: [
         {
@@ -94,48 +94,48 @@ const EdutechResource = () => {
   ];
 
   const getTagColor = (tag) => {
-    if (tag.includes('학생용')) return { bg: '#e6fffa', text: '#319795', border: '#b2f5ea' };
-    if (tag.includes('교사용')) return { bg: '#ebf8ff', text: '#3182ce', border: '#bee3f8' };
-    if (tag.includes('가입') || tag.includes('설치')) return { bg: '#fff5f5', text: '#e53e3e', border: '#fed7e2' };
-    return { bg: '#f7fafc', text: '#718096', border: '#e2e8f0' };
+    if (tag.includes('학생용')) return { bg: '#f1f8f4', text: '#319795', border: '#b2f5ea' };
+    if (tag.includes('교사용')) return { bg: '#f0f5fd', text: '#2f62d8', border: '#d5e2f8' };
+    if (tag.includes('가입') || tag.includes('설치')) return { bg: '#fdf3f2', text: '#d92d20', border: '#fed7e2' };
+    return { bg: '#f7f9fc', text: '#5b6678', border: '#e6eaf1' };
   };
 
   return (
     <div className="glass-card" style={{ padding: '32px', display: 'flex', flexDirection: 'column', flex: 1 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-        <div style={{ background: 'var(--primary-light)', padding: '12px', borderRadius: '16px' }}>
+        <div className="vh-ic">
           <BookOpen size={28} color="var(--primary-color)" />
         </div>
-        <h2 style={{ color: '#2d3748', margin: 0, fontSize: '1.8rem' }}>에듀테크 & SEL 리소스</h2>
+        <h2 style={{ color: '#0b1224', margin: 0, fontSize: '1.8rem' }}>에듀테크 & SEL 리소스</h2>
       </div>
-      <p style={{ color: '#718096', marginBottom: '32px', fontSize: '1.05rem', paddingLeft: '52px' }}>
+      <p style={{ color: '#5b6678', marginBottom: '32px', fontSize: '1.05rem' }}>
         학생들의 사회정서학습(SEL)을 돕기 위해 수업 시간에 바로 활용할 수 있는 외부 자료와 도구들을 추천합니다.
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px', flex: 1, alignContent: 'start' }}>
         {resources.map((res, idx) => (
           <div key={idx} style={{ 
-            padding: '24px', background: 'white', border: '1px solid #e2e8f0', borderRadius: '20px', 
+            padding: '24px', background: 'white', border: '1px solid #e6eaf1', borderRadius: '16px', 
             display: 'flex', flexDirection: 'column', transition: 'all 0.2s',
             boxShadow: '0 4px 12px rgba(0,0,0,0.02)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
               {res.icon}
-              <h3 style={{ margin: 0, color: '#2d3748', fontSize: '1.3rem', fontWeight: 'bold' }}>{res.title}</h3>
+              <h3 style={{ margin: 0, color: '#0b1224', fontSize: '1.3rem', fontWeight: 'bold' }}>{res.title}</h3>
             </div>
-            <p style={{ color: '#718096', fontSize: '1.05rem', lineHeight: '1.5', margin: '0 0 20px 40px', fontWeight: '500' }}>
+            <p style={{ color: '#5b6678', fontSize: '1.05rem', lineHeight: '1.5', margin: '0 0 20px 40px', fontWeight: '500' }}>
               {res.desc}
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px', marginLeft: '40px' }}>
               {res.links.map((link, lidx) => (
                 <div key={lidx} style={{ 
-                  background: '#f8fafc', border: '1px solid #edf2f7', borderRadius: '12px', padding: '16px',
+                  background: '#f8fafc', border: '1px solid #f0f3f8', borderRadius: '12px', padding: '16px',
                   display: 'flex', flexDirection: 'column', justifyContent: 'space-between'
                 }}>
                   <div>
-                    <h4 style={{ margin: '0 0 8px 0', fontSize: '1.1rem', color: '#1a202c' }}>{link.name}</h4>
-                    <p style={{ margin: '0 0 16px 0', fontSize: '0.9rem', color: '#4a5568', lineHeight: '1.5' }}>
+                    <h4 style={{ margin: '0 0 8px 0', fontSize: '1.1rem', color: '#0b1224' }}>{link.name}</h4>
+                    <p style={{ margin: '0 0 16px 0', fontSize: '0.9rem', color: '#334155', lineHeight: '1.5' }}>
                       {link.desc}
                     </p>
                   </div>

@@ -22,7 +22,7 @@ const TeacherTutorial = ({ onStartTour, isDemo }) => {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px' }}>
-      <div className="glass-card" style={{ width: '100%', maxWidth: '560px', background: 'white', padding: '32px', borderRadius: '24px', animation: 'slideUp 0.3s ease-out' }}>
+      <div className="glass-card" style={{ width: '100%', maxWidth: '560px', background: 'white', padding: '32px', borderRadius: '18px', animation: 'slideUp 0.3s ease-out' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '18px' }}>
           <div style={{ width: 54, height: 54, background: 'var(--primary-light)', borderRadius: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}><Shield size={28} color="var(--primary-color)" /></div>
           <div>

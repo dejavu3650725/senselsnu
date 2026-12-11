@@ -64,7 +64,7 @@ const FamilyLetter = () => {
         <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>학교명 <input value={school} onChange={e => setSchool(e.target.value)} placeholder="○○초등학교" style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border-strong)' }} /></label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>날짜 <input value={dateStr} onChange={e => setDateStr(e.target.value)} style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border-strong)', width: '160px' }} /></label>
       </div>
-      <div className="no-print" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#fffbea', border: '1px solid #f6e05e', borderRadius: '12px', padding: '10px 14px', marginBottom: '16px', fontSize: '0.85rem', color: '#744210', lineHeight: 1.55 }}>
+      <div className="no-print" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '12px', padding: '10px 14px', marginBottom: '16px', fontSize: '0.85rem', color: '#6b4e12', lineHeight: 1.55 }}>
         <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
         <span>{letter?.source || '불러오는 중…'}. 학교 양식(결재·발신 명의)에 맞게 다듬어 사용하세요. 이 문서에는 학생 개인 정보가 들어가지 않습니다.</span>
       </div>
@@ -79,7 +79,7 @@ const FamilyLetter = () => {
 
           {letter.kind === 'ai' ? (
             <>
-              <p style={{ fontSize: '0.95rem', color: '#4a5568' }}>{letter.aiLevel.intro}</p>
+              <p style={{ fontSize: '0.95rem', color: '#334155' }}>{letter.aiLevel.intro}</p>
               <h2>다섯 가지 핵심 가치 — 가정에서 이렇게</h2>
               {letter.aiGuides.map((g, i) => (
                 <div key={i} style={{ border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 14px', marginBottom: '8px', breakInside: 'avoid' }}>
@@ -91,7 +91,7 @@ const FamilyLetter = () => {
               {letter.aiLevel.points.map((p, i) => (
                 <div key={i} style={{ marginBottom: '8px', breakInside: 'avoid' }}>
                   <div style={{ fontWeight: 700 }}>{['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째'][i]}. {p.title}</div>
-                  <div style={{ fontSize: '0.92rem', color: '#4a5568', lineHeight: 1.6 }}>{p.text}</div>
+                  <div style={{ fontSize: '0.92rem', color: '#334155', lineHeight: 1.6 }}>{p.text}</div>
                 </div>
               ))}
               <h2>우리 학급의 AI 도구 '센셀'은</h2>
@@ -134,15 +134,15 @@ const FamilyLetter = () => {
                 </tbody>
               </table>
               <h2>{letter.common.tipsHeader}</h2>
-              <p style={{ fontSize: '0.92rem', color: '#4a5568' }}>{letter.common.tipsIntro}</p>
+              <p style={{ fontSize: '0.92rem', color: '#334155' }}>{letter.common.tipsIntro}</p>
               {letter.tips.map((t, i) => (
                 <div key={i} style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: '12px', border: '1px solid var(--border)', borderRadius: '12px', padding: '12px 14px', marginBottom: '10px', breakInside: 'avoid' }}>
                   <div>
                     <div style={{ fontWeight: 800, color: 'var(--primary-color)', lineHeight: 1.4 }}>{t.skill}</div>
-                    <div style={{ fontSize: '0.86rem', color: '#4a5568', marginTop: '6px', fontStyle: 'italic' }}>“{t.question}”</div>
+                    <div style={{ fontSize: '0.86rem', color: '#334155', marginTop: '6px', fontStyle: 'italic' }}>“{t.question}”</div>
                   </div>
                   <div style={{ fontSize: '0.92rem' }}>
-                    <div style={{ color: '#4a5568', marginBottom: '6px' }}>{t.desc}</div>
+                    <div style={{ color: '#334155', marginBottom: '6px' }}>{t.desc}</div>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#2f855a', marginBottom: '4px' }}>{letter.common.tipLabel}</div>
                     <ul style={{ margin: 0, paddingLeft: '18px', lineHeight: 1.6 }}>
                       {t.actions.map((a, j) => <li key={j}>{a}</li>)}

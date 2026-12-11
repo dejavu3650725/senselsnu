@@ -7,7 +7,7 @@ import { ensureStudentSession } from '../utils/apiClient';
 import { familyTipsForAreas } from '../utils/familyLink';
 import { monthKey, weekKey, MISSION_POOL, missionById, defaultMission } from '../utils/growth';
 
-const AREA_COLOR = { '자기': '#805ad5', '대인관계': '#dd6b20', '공동체': '#d53f8c', '마음건강': '#c53030' };
+const AREA_COLOR = { '자기': '#6d55c9', '대인관계': '#c8601a', '공동체': '#d53f8c', '마음건강': '#b42318' };
 
 /**
  * 학부모용 가정 리포트 (/family/:classCode/report) — 교사가 정한 시점·기간의 학급 단위 소식
@@ -84,7 +84,7 @@ const ParentMonthly = () => {
             {report.topSkills?.length ? (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {report.topSkills.map(s => (
-                  <span key={s.skill} style={{ border: `1px solid ${AREA_COLOR[s.area] || '#cbd5e1'}66`, borderLeft: `4px solid ${AREA_COLOR[s.area] || '#cbd5e1'}`, borderRadius: '10px', padding: '6px 12px', fontSize: '0.92rem' }}>
+                  <span key={s.skill} style={{ border: `1px solid ${AREA_COLOR[s.area] || '#d3dae5'}66`, borderLeft: `4px solid ${AREA_COLOR[s.area] || '#d3dae5'}`, borderRadius: '10px', padding: '6px 12px', fontSize: '0.92rem' }}>
                     <b>{s.skill}</b> <span style={{ color: '#6b7280', fontSize: '0.8rem' }}>{s.area} · {s.count}회</span>
                   </span>
                 ))}
@@ -92,9 +92,9 @@ const ParentMonthly = () => {
             ) : <p style={{ color: '#6b7280' }}>이 기간에는 기록된 연습이 아직 적습니다. 다음 소식을 기다려 주세요.</p>}
 
             <h2>이번 주 친절 미션 — 집에서도 한 번</h2>
-            <div style={{ background: '#fffbea', border: '1px solid #f6e05e', borderRadius: '12px', padding: '12px 14px' }}>
+            <div style={{ background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '12px', padding: '12px 14px' }}>
               <div style={{ fontWeight: 800 }}>🎯 {mission.text}</div>
-              <div style={{ fontSize: '0.85rem', color: '#744210', marginTop: '4px' }}>{mission.why} 아이가 학교에서 이 미션을 하고 있어요. 집에서는 "이번 주 미션 해봤어?" 한 번만 물어봐 주세요.</div>
+              <div style={{ fontSize: '0.85rem', color: '#6b4e12', marginTop: '4px' }}>{mission.why} 아이가 학교에서 이 미션을 하고 있어요. 집에서는 "이번 주 미션 해봤어?" 한 번만 물어봐 주세요.</div>
             </div>
 
             <h2>오늘 저녁, 이렇게 말을 건네 보세요</h2>
@@ -102,7 +102,7 @@ const ParentMonthly = () => {
               <div key={i} style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: '12px', border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 12px', marginBottom: '8px', breakInside: 'avoid' }}>
                 <div>
                   <div style={{ fontWeight: 800, color: AREA_COLOR[t.area] || 'var(--primary-color)', fontSize: '0.9rem' }}>{t.skill}</div>
-                  <div style={{ fontSize: '0.84rem', color: '#4a5568', marginTop: '4px', fontStyle: 'italic' }}>“{t.question}”</div>
+                  <div style={{ fontSize: '0.84rem', color: '#334155', marginTop: '4px', fontStyle: 'italic' }}>“{t.question}”</div>
                 </div>
                 <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.88rem', lineHeight: 1.6 }}>
                   {t.actions.slice(0, 2).map((a, j) => <li key={j}>{a}</li>)}
@@ -110,9 +110,9 @@ const ParentMonthly = () => {
               </div>
             ))}
 
-            <div className="no-print" style={{ marginTop: '22px', background: sent ? '#f0fff4' : 'var(--primary-light)', border: `1px solid ${sent ? '#c6f6d5' : 'transparent'}`, borderRadius: '14px', padding: '16px', textAlign: 'center' }}>
+            <div className="no-print" style={{ marginTop: '22px', background: sent ? '#f1f8f4' : 'var(--primary-light)', border: `1px solid ${sent ? '#d7ebde' : 'transparent'}`, borderRadius: '14px', padding: '16px', textAlign: 'center' }}>
               <div style={{ fontWeight: 800, marginBottom: '6px' }}>{sent ? '고맙습니다. 선생님께 "가정 실천 1건"으로만 전달됩니다.' : '집에서 한 번 해보셨나요?'}</div>
-              <div style={{ fontSize: '0.82rem', color: '#4a5568', marginBottom: '10px' }}>누가 눌렀는지는 기록되지 않습니다. 학급 전체 건수만 선생님께 보입니다.</div>
+              <div style={{ fontSize: '0.82rem', color: '#334155', marginBottom: '10px' }}>누가 눌렀는지는 기록되지 않습니다. 학급 전체 건수만 선생님께 보입니다.</div>
               <button className="btn btn-primary" disabled={sent || sending} onClick={sendFeedback}>{sent ? <Check size={16} /> : <Heart size={16} />} {sent ? '전달됨' : '집에서 해봤어요'}</button>
             </div>
 

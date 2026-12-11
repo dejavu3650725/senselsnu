@@ -65,12 +65,12 @@ const ParentConsentSign = () => {
         <h1 style={{ fontSize: '1.3rem' }}>{g.template.title.replace('(예시)', '')}</h1>
         <p style={{ textAlign: 'center', color: '#6b7280', fontSize: '0.9rem' }}>{className} · {teacherName} · 전자 동의</p>
         {!loaded ? null : !cls ? (
-          <p style={{ textAlign: 'center', color: '#c53030' }}>학급 정보를 찾을 수 없습니다. 링크를 다시 확인해 주세요.</p>
+          <p style={{ textAlign: 'center', color: '#b42318' }}>학급 정보를 찾을 수 없습니다. 링크를 다시 확인해 주세요.</p>
         ) : done ? (
           <div style={{ textAlign: 'center', padding: '28px 8px' }}>
             <div style={{ fontSize: '2.4rem' }}>✅</div>
             <h2 style={{ border: 'none', color: '#2f855a' }}>제출되었습니다. 감사합니다.</h2>
-            <p style={{ color: '#4a5568' }}>담임교사만 열람하며, 동의 내용은 해당 학년도 종료 시까지 보관 후 파기합니다. 철회·열람·삭제는 담임교사에게 언제든 요청하실 수 있습니다.</p>
+            <p style={{ color: '#334155' }}>담임교사만 열람하며, 동의 내용은 해당 학년도 종료 시까지 보관 후 파기합니다. 철회·열람·삭제는 담임교사에게 언제든 요청하실 수 있습니다.</p>
           </div>
         ) : (
           <>
@@ -99,7 +99,7 @@ const ParentConsentSign = () => {
                     <div>2. 이전되는 국가, 시기 및 방법: {e.overseas.whenHow}</div>
                     <div>3. 이전되는 개인정보 항목: {e.overseas.items}</div>
                     <div>4. 보유 및 이용 기간: {e.overseas.period}</div>
-                    <div style={{ marginTop: '6px', fontSize: '0.88rem', color: '#4a5568' }}>◆ {e.processor}<br />◆ {e.rights}</div>
+                    <div style={{ marginTop: '6px', fontSize: '0.88rem', color: '#334155' }}>◆ {e.processor}<br />◆ {e.rights}</div>
                   </td>
                 </tr>
               </tbody>
@@ -118,7 +118,7 @@ const ParentConsentSign = () => {
                 <input type="checkbox" checked={form.under14} onChange={ev => set('under14', ev.target.checked)} /> 학생이 만 14세 미만이며, 본인은 법정대리인으로서 동의합니다.
               </label>
               <p style={{ fontSize: '0.82rem', color: '#6b7280', marginTop: '8px' }}>성명 입력은 서명을 갈음합니다. 제출 시각이 함께 기록됩니다.</p>
-              {error && <p style={{ color: '#c53030', fontSize: '0.88rem' }}>{error}</p>}
+              {error && <p style={{ color: '#b42318', fontSize: '0.88rem' }}>{error}</p>}
               <button className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: '10px' }} disabled={!valid || submitting} onClick={submit}><Check size={18} /> {submitting ? '제출 중…' : '제출하기'}</button>
             </div>
             <p style={{ fontSize: '0.78rem', color: '#9ca3af', marginTop: '14px' }}><Info size={12} style={{ verticalAlign: '-2px' }} /> 양식 출처: 서울시교육청 창의미래교육과 「개인정보 수집·이용·제공 동의서 관련 안내」(2026.3) 예시 양식. 학교 자체 양식으로 받는 경우 이 화면 대신 종이 동의서를 사용해도 됩니다.</p>

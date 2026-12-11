@@ -223,7 +223,7 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
     const male = g === '남';
     const color = male ? '#2b6cb0' : '#b83280';
     return (
-      <button onClick={onClick} className="sm-g" style={{ padding: size === 'sm' ? '3px 9px' : '8px 14px', fontSize: size === 'sm' ? '0.78rem' : '0.9rem', border: `1.5px solid ${active ? color : '#e2e8f0'}`, background: active ? (male ? '#ebf8ff' : '#fff5f7') : '#fff', color: active ? color : '#a0aec0' }}>
+      <button onClick={onClick} className="sm-g" style={{ padding: size === 'sm' ? '3px 9px' : '8px 14px', fontSize: size === 'sm' ? '0.78rem' : '0.9rem', border: `1.5px solid ${active ? color : '#e6eaf1'}`, background: active ? (male ? '#f0f5fd' : '#fdf2f6') : '#fff', color: active ? color : '#94a0b3' }}>
         {male ? '👦 남' : '👧 여'}
       </button>
     );
@@ -239,10 +239,10 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
       </div>
       <div className="sm-help">미리 등록한 실명으로 학생이 입장하면 기록이 자동으로 이어집니다. 성별·대화 모드는 명단에서 바로 바꿀 수 있어요.</div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', background: pinRequired ? '#f0fff4' : '#f7fafc', border: `1px solid ${pinRequired ? '#9ae6b4' : '#e2e8f0'}`, borderRadius: '12px', padding: '10px 14px', margin: '4px 0 14px' }}>
-        <KeyRound size={18} color={pinRequired ? '#2f855a' : '#718096'} />
-        <div style={{ flex: 1, minWidth: '220px', fontSize: '0.86rem', color: '#4a5568', lineHeight: 1.5 }}>
-          <b style={{ color: pinRequired ? '#2f855a' : '#2d3748' }}>학생 PIN {pinRequired ? '켜짐' : '꺼짐'}</b>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', background: pinRequired ? '#f1f8f4' : '#f7f9fc', border: `1px solid ${pinRequired ? '#bfe0cb' : '#e6eaf1'}`, borderRadius: '12px', padding: '10px 14px', margin: '4px 0 14px' }}>
+        <KeyRound size={18} color={pinRequired ? '#2f855a' : '#5b6678'} />
+        <div style={{ flex: 1, minWidth: '220px', fontSize: '0.86rem', color: '#334155', lineHeight: 1.5 }}>
+          <b style={{ color: pinRequired ? '#2f855a' : '#0b1224' }}>학생 PIN {pinRequired ? '켜짐' : '꺼짐'}</b>
           {pinRequired
             ? ' — 친구 이름만으로는 들어갈 수 없어요. 자기 크롬북으로 들어온 적 있는 학생은 PIN 없이 이어집니다.'
             : ' — 지금은 이름만 알면 들어올 수 있어요. 켜면 학생마다 4자리 PIN이 생깁니다.'}
@@ -253,7 +253,7 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
             <button className="btn btn-secondary" onClick={printPinCards} style={{ fontSize: '0.82rem' }}><Printer size={14} /> PIN 카드 인쇄</button>
           </>
         )}
-        <button className="btn btn-primary" onClick={togglePin} disabled={pinBusy || !onTogglePin} style={{ fontSize: '0.82rem', background: pinRequired ? '#a0aec0' : undefined }}>{pinBusy ? '바꾸는 중…' : pinRequired ? '끄기' : 'PIN 켜기'}</button>
+        <button className="btn btn-primary" onClick={togglePin} disabled={pinBusy || !onTogglePin} style={{ fontSize: '0.82rem', background: pinRequired ? '#94a0b3' : undefined }}>{pinBusy ? '바꾸는 중…' : pinRequired ? '끄기' : 'PIN 켜기'}</button>
       </div>
 
       <div className="sm-add">
@@ -288,8 +288,8 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
                   </td>
                   {pinRequired && (
                     <td style={{ whiteSpace: 'nowrap' }}>
-                      <span style={{ fontFamily: 'Consolas, monospace', fontWeight: 700, letterSpacing: '2px', color: student.pin ? '#2d3748' : '#a0aec0' }}>{student.pin ? (showPins ? student.pin : '••••') : '만드는 중'}</span>
-                      <button onClick={() => reissuePin(student)} title="PIN 새로 만들기 (잃어버렸을 때)" style={{ marginLeft: '6px', background: 'transparent', border: 'none', cursor: 'pointer', color: '#718096', verticalAlign: '-3px' }}><RefreshCw size={14} /></button>
+                      <span style={{ fontFamily: 'Consolas, monospace', fontWeight: 700, letterSpacing: '2px', color: student.pin ? '#0b1224' : '#94a0b3' }}>{student.pin ? (showPins ? student.pin : '••••') : '만드는 중'}</span>
+                      <button onClick={() => reissuePin(student)} title="PIN 새로 만들기 (잃어버렸을 때)" style={{ marginLeft: '6px', background: 'transparent', border: 'none', cursor: 'pointer', color: '#5b6678', verticalAlign: '-3px' }}><RefreshCw size={14} /></button>
                     </td>
                   )}
                   <td className="sm-del"><button onClick={() => handleDelete(student.id, student.realName)} title="학생 삭제"><Trash2 size={16} /></button></td>
@@ -303,10 +303,10 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
       {/* 일괄 등록 모달 */}
       {isBulkOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
-          <div style={{ background: 'white', padding: '32px', borderRadius: '24px', width: '90%', maxWidth: '480px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+          <div style={{ background: 'white', padding: '32px', borderRadius: '18px', width: '90%', maxWidth: '480px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
               <h3 style={{ margin: 0, color: 'var(--text-main)', fontSize: '1.4rem' }}>📋 명단 일괄 등록</h3>
-              <button onClick={() => setIsBulkOpen(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#a0aec0' }}>
+              <button onClick={() => setIsBulkOpen(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#94a0b3' }}>
                 <X size={24} />
               </button>
             </div>
@@ -319,13 +319,13 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
               onChange={e => setBulkText(e.target.value)}
               placeholder={'홍길동,남\n김철수,씩씩한 호랑이,남\n이영희,여'}
               rows={8}
-              style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }}
+              style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #d3dae5', fontSize: '1rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }}
             />
             <button
               onClick={handleBulkAdd}
               disabled={isBulkAdding}
               style={{
-                width: '100%', marginTop: '16px', padding: '14px', background: isBulkAdding ? '#a0aec0' : 'var(--primary-color)',
+                width: '100%', marginTop: '16px', padding: '14px', background: isBulkAdding ? '#94a0b3' : 'var(--primary-color)',
                 color: 'white', border: 'none', borderRadius: '12px', fontSize: '1.05rem', fontWeight: 'bold',
                 cursor: isBulkAdding ? 'not-allowed' : 'pointer'
               }}

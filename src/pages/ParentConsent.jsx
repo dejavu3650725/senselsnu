@@ -57,7 +57,7 @@ const ParentConsent = () => {
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> 인쇄 / PDF 저장</button>
         </div>
       </div>
-      <div className="no-print" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#fffbea', border: '1px solid #f6e05e', borderRadius: '12px', padding: '10px 14px', marginBottom: '16px', fontSize: '0.85rem', color: '#744210', lineHeight: 1.55 }}>
+      <div className="no-print" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '12px', padding: '10px 14px', marginBottom: '16px', fontSize: '0.85rem', color: '#6b4e12', lineHeight: 1.55 }}>
         <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
         <span>학교나 교육청에 정해진 개인정보 동의 양식이 있으면 그 양식을 우선 사용하시고, 이 문서는 참고용으로 활용하세요. 아래 내용은 현재 학급 설정(대화 원문 보관 {storeTranscripts ? '켜짐' : '꺼짐'})을 반영합니다.</span>
       </div>
@@ -115,7 +115,7 @@ const ParentConsent = () => {
               학생에게 이름·주소·전화번호 같은 개인정보를 묻지 않습니다. 인공지능은 사람이 아니며 위로를 대신하는 존재가 아니라는 점을 학생에게 안내하고, 힘든 감정은 가족·친구·선생님과 나누도록 연결합니다.
             </p>
             {pl && (
-              <p style={{ fontSize: '0.92rem', color: '#4a5568' }}>
+              <p style={{ fontSize: '0.92rem', color: '#334155' }}>
                 <b>가정에서는 이렇게 함께해 주세요 — “{pl.slogan}”</b> {pl.points.slice(0, 3).map(p => p.title).join(' ')} (서울시교육청 「{GUIDE.meta.title}」 학부모용)
               </p>
             )}

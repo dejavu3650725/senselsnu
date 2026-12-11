@@ -47,14 +47,14 @@ const TeacherSettingsModal = ({ onClose, onSave }) => {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 }}>
-      <div style={{ background: 'white', padding: '32px', borderRadius: '24px', width: '90%', maxWidth: '400px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+      <div style={{ background: 'white', padding: '32px', borderRadius: '18px', width: '90%', maxWidth: '400px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
           <h2 style={{ margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <User size={24} color="var(--primary-color)" />
             기본 설정
           </h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={24} color="#a0aec0" />
+            <X size={24} color="#94a0b3" />
           </button>
         </div>
 
@@ -65,7 +65,7 @@ const TeacherSettingsModal = ({ onClose, onSave }) => {
             value={teacherName}
             onChange={(e) => setTeacherName(e.target.value)}
             placeholder="예: 김선생님"
-            style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none' }}
+            style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #d3dae5', fontSize: '1rem', outline: 'none' }}
           />
         </div>
 
@@ -76,14 +76,14 @@ const TeacherSettingsModal = ({ onClose, onSave }) => {
             value={className}
             onChange={(e) => setClassName(e.target.value)}
             placeholder="예: 3학년 A반"
-            style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none' }}
+            style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #d3dae5', fontSize: '1rem', outline: 'none' }}
           />
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
           <button 
             onClick={onClose}
-            style={{ padding: '12px 24px', background: '#e2e8f0', color: '#4a5568', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+            style={{ padding: '12px 24px', background: '#e6eaf1', color: '#334155', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}
           >
             취소
           </button>

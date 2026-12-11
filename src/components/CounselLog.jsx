@@ -90,14 +90,14 @@ const CounselLog = ({ studentsData = [], teacherProfile, classLabel }) => {
   return (
     <div data-tour="page" className="glass-card" style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-        <div style={{ background: 'var(--primary-light)', padding: '12px', borderRadius: '16px' }}><NotebookPen size={26} color="var(--primary-color)" /></div>
+        <div className="vh-ic"><NotebookPen size={26} color="var(--primary-color)" /></div>
         <div>
-          <h2 style={{ margin: 0, color: '#2d3748', fontSize: '1.7rem' }}>기록</h2>
-          <div style={{ color: '#718096', fontSize: '0.9rem' }}>상담·조치 기록 초안 — 위기 알림·확인 메모·맞춤 지도·연습 기록을 상담 일지 형식으로</div>
+          <h2 style={{ margin: 0, color: '#0b1224', fontSize: '1.7rem' }}>기록</h2>
+          <div style={{ color: '#5b6678', fontSize: '0.9rem' }}>상담·조치 기록 초안 — 위기 알림·확인 메모·맞춤 지도·연습 기록을 상담 일지 형식으로</div>
         </div>
         <button className="btn btn-secondary" style={{ marginLeft: 'auto' }} disabled={busy || !results.length} onClick={downloadAll}><FileDown size={16} /> {busy ? '만드는 중…' : `기록 있는 학생 전체 (.docx, ${withRecords.length}명)`}</button>
       </div>
-      <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#fffbea', border: '1px solid #f6e05e', borderRadius: '12px', padding: '10px 14px', fontSize: '0.84rem', color: '#744210', lineHeight: 1.55 }}>
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '12px', padding: '10px 14px', fontSize: '0.84rem', color: '#6b4e12', lineHeight: 1.55 }}>
         <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
         <span>담임의 상담·조치 기록과 학급 운영 기록용 초안입니다. 생활기록부 개인 서술은 만들지 않으며(AI 작성 금지 지침), 학생이 보고한 신호는 사실로 단정하지 않는 문장으로 적혀 있습니다. 이 화면은 교사만 봅니다.</span>
       </div>
@@ -106,21 +106,21 @@ const CounselLog = ({ studentsData = [], teacherProfile, classLabel }) => {
           {results.map(r => {
             const n = (r.student.alerts || []).length; const hasP = !!r.student.aiPrescriptionData;
             return (
-              <button key={r.id} onClick={() => setSelectedId(r.id)} style={{ textAlign: 'left', background: selectedId === r.id ? 'var(--primary-light)' : 'white', border: `1px solid ${selectedId === r.id ? 'var(--primary-color)' : '#e2e8f0'}`, borderRadius: '12px', padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button key={r.id} onClick={() => setSelectedId(r.id)} style={{ textAlign: 'left', background: selectedId === r.id ? 'var(--primary-light)' : 'white', border: `1px solid ${selectedId === r.id ? 'var(--primary-color)' : '#e6eaf1'}`, borderRadius: '12px', padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '1.1rem' }}>{r.student.avatar || '👤'}</span>
-                <span style={{ fontWeight: 700, color: '#2d3748', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.student.realName || r.student.nickname}</span>
-                <span style={{ fontSize: '0.7rem', color: '#718096', whiteSpace: 'nowrap' }}>{n ? `알림 ${n}` : ''}{hasP ? ' · 처방' : ''}</span>
+                <span style={{ fontWeight: 700, color: '#0b1224', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.student.realName || r.student.nickname}</span>
+                <span style={{ fontSize: '0.7rem', color: '#5b6678', whiteSpace: 'nowrap' }}>{n ? `알림 ${n}` : ''}{hasP ? ' · 처방' : ''}</span>
               </button>
             );
           })}
         </div>
-        <div style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '16px', minWidth: 0 }}>
-          {!sel ? <div style={{ color: '#a0aec0', textAlign: 'center', padding: '30px' }}>학생을 선택하면 기록 초안이 만들어집니다.</div> : (
+        <div style={{ background: 'white', border: '1px solid #e6eaf1', borderRadius: '16px', padding: '16px', minWidth: 0 }}>
+          {!sel ? <div style={{ color: '#94a0b3', textAlign: 'center', padding: '30px' }}>학생을 선택하면 기록 초안이 만들어집니다.</div> : (
             <>
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
                 <button className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.82rem' }} onClick={copy}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? '복사됨' : '복사'}</button>
               </div>
-              <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '0.88rem', lineHeight: 1.6, color: '#2d3748', margin: 0 }}>{text}</pre>
+              <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '0.88rem', lineHeight: 1.6, color: '#0b1224', margin: 0 }}>{text}</pre>
             </>
           )}
         </div>

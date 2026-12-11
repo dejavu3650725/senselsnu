@@ -641,7 +641,7 @@ const StudentDashboard = () => {
               onChange={e => setRealName(e.target.value)}
               onBlur={checkExistingStudent}
               placeholder="예: 홍길동"
-              style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none' }}
+              style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #d3dae5', fontSize: '1rem', outline: 'none' }}
             />
           </div>
           {pinRequired && (
@@ -656,7 +656,7 @@ const StudentDashboard = () => {
                 onChange={e => setPin(normalizePin(e.target.value))}
                 onBlur={checkExistingStudent}
                 placeholder="선생님께 받은 카드의 숫자"
-                style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1.2rem', letterSpacing: '6px', outline: 'none' }}
+                style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #d3dae5', fontSize: '1.2rem', letterSpacing: '6px', outline: 'none' }}
               />
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px' }}>이 크롬북으로 들어온 적이 있으면 비워 둬도 돼. PIN은 친구에게 알려 주지 마.</div>
             </div>
@@ -670,10 +670,10 @@ const StudentDashboard = () => {
               onChange={e => { setNickname(sanitizeNicknameInput(e.target.value)); setSetupError(''); }}
               placeholder="예: 고민많은 타이거"
               maxLength={NICK_MAX}
-              style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none' }}
+              style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #d3dae5', fontSize: '1rem', outline: 'none' }}
             />
-            <p style={{ margin: '8px 0 0 0', fontSize: '0.8rem', color: '#a0aec0' }}>{NICK_MAX}글자까지, 한글·영어·숫자만. 욕이나 놀리는 말, 선생님 흉내는 안 돼. ({[...nickname].length}/{NICK_MAX})</p>
-            <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: '#a0aec0' }}>전에 쓰던 이름을 적으면 그때 이야기가 그대로 이어져.</p>
+            <p style={{ margin: '8px 0 0 0', fontSize: '0.8rem', color: '#94a0b3' }}>{NICK_MAX}글자까지, 한글·영어·숫자만. 욕이나 놀리는 말, 선생님 흉내는 안 돼. ({[...nickname].length}/{NICK_MAX})</p>
+            <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: '#94a0b3' }}>전에 쓰던 이름을 적으면 그때 이야기가 그대로 이어져.</p>
           </div>
 
           <div style={{ marginBottom: '20px', textAlign: 'left' }}>
@@ -683,8 +683,8 @@ const StudentDashboard = () => {
                 onClick={() => setGender('남')}
                 style={{
                   flex: 1, padding: '12px', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem',
-                  border: gender === '남' ? '2px solid #2b6cb0' : '1px solid #e2e8f0',
-                  background: gender === '남' ? '#ebf8ff' : 'white', color: '#2b6cb0'
+                  border: gender === '남' ? '2px solid #2b6cb0' : '1px solid #e6eaf1',
+                  background: gender === '남' ? '#f0f5fd' : 'white', color: '#2b6cb0'
                 }}
               >
                 남자
@@ -693,8 +693,8 @@ const StudentDashboard = () => {
                 onClick={() => setGender('여')}
                 style={{
                   flex: 1, padding: '12px', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem',
-                  border: gender === '여' ? '2px solid #b83280' : '1px solid #e2e8f0',
-                  background: gender === '여' ? '#fff5f7' : 'white', color: '#b83280'
+                  border: gender === '여' ? '2px solid #b83280' : '1px solid #e6eaf1',
+                  background: gender === '여' ? '#fdf2f6' : 'white', color: '#b83280'
                 }}
               >
                 여자
@@ -711,8 +711,8 @@ const StudentDashboard = () => {
                   key={emoji}
                   onClick={() => setAvatar(emoji)}
                   style={{ 
-                    padding: '8px 0', fontSize: '1.5rem', background: avatar === emoji ? '#edf2f7' : 'white', 
-                    border: avatar === emoji ? '2px solid var(--primary-color)' : '1px solid #e2e8f0',
+                    padding: '8px 0', fontSize: '1.5rem', background: avatar === emoji ? '#f0f3f8' : 'white', 
+                    border: avatar === emoji ? '2px solid var(--primary-color)' : '1px solid #e6eaf1',
                     borderRadius: '8px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', justifyContent: 'center', alignItems: 'center'
                   }}
                 >
@@ -725,14 +725,14 @@ const StudentDashboard = () => {
           <div style={{ marginBottom: '4px', textAlign: 'left' }}>
             <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>오늘 기분은 어때?</label>
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => setMood('건강')} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: mood === '건강' ? '2px solid #48bb78' : '1px solid #e2e8f0', background: mood === '건강' ? '#f0fff4' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                <Smile color="#48bb78" /> <span>좋음</span>
+              <button onClick={() => setMood('건강')} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: mood === '건강' ? '2px solid #3fae6a' : '1px solid #e6eaf1', background: mood === '건강' ? '#f1f8f4' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <Smile color="#3fae6a" /> <span>좋음</span>
               </button>
-              <button onClick={() => setMood('보통')} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: mood === '보통' ? '2px solid #ecc94b' : '1px solid #e2e8f0', background: mood === '보통' ? '#fffff0' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                <Meh color="#ecc94b" /> <span>보통</span>
+              <button onClick={() => setMood('보통')} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: mood === '보통' ? '2px solid #e0b02a' : '1px solid #e6eaf1', background: mood === '보통' ? '#fbf7ea' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <Meh color="#e0b02a" /> <span>보통</span>
               </button>
-              <button onClick={() => setMood('힘듦')} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: mood === '힘듦' ? '2px solid #e53e3e' : '1px solid #e2e8f0', background: mood === '힘듦' ? '#fff5f5' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                <Frown color="#e53e3e" /> <span>힘듦</span>
+              <button onClick={() => setMood('힘듦')} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: mood === '힘듦' ? '2px solid #d92d20' : '1px solid #e6eaf1', background: mood === '힘듦' ? '#fdf3f2' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <Frown color="#d92d20" /> <span>힘듦</span>
               </button>
             </div>
           </div>
@@ -740,7 +740,7 @@ const StudentDashboard = () => {
           </div></div>
 
           {setupError && (
-            <div style={{ color: '#e53e3e', fontSize: '0.9rem', marginBottom: '16px', fontWeight: 'bold' }}>
+            <div style={{ color: '#d92d20', fontSize: '0.9rem', marginBottom: '16px', fontWeight: 'bold' }}>
               {setupError}
             </div>
           )}
@@ -792,7 +792,7 @@ const StudentDashboard = () => {
       {/* AI 활용 약속 — 첫 대화 전 1회 */}
       {!promiseDone && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(17,24,39,0.55)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1200 }}>
-          <div style={{ background: 'white', padding: '26px', borderRadius: '24px', width: '92%', maxWidth: '460px', boxShadow: 'var(--shadow-lg)' }}>
+          <div style={{ background: 'white', padding: '26px', borderRadius: '18px', width: '92%', maxWidth: '460px', boxShadow: 'var(--shadow-lg)' }}>
             <div style={{ fontSize: '2.2rem', textAlign: 'center' }}>🤝</div>
             <h3 style={{ margin: '6px 0 4px', textAlign: 'center', fontSize: '1.25rem' }}>{botName}와 이야기하기 전 세 가지 약속</h3>
             <p style={{ margin: '0 0 14px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>서울시교육청 AI·에듀테크 가이드라인의 학생 약속이야.</p>
@@ -804,7 +804,7 @@ const StudentDashboard = () => {
                 </li>
               ))}
             </ol>
-            <div style={{ marginTop: '14px', background: '#f0fff4', border: '1px solid #c6f6d5', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', color: '#276749', lineHeight: 1.55 }}>
+            <div style={{ marginTop: '14px', background: '#f1f8f4', border: '1px solid #d7ebde', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', color: '#1f6b43', lineHeight: 1.55 }}>
               🌳 <b>우리 반 나무</b>는 미션 "했어요"와 네가 해 본 좋은 연습으로만 자라. 속상한 이야기, 힘든 이야기는 나무에도, 친구들에게도 나가지 않아. 그러니 편하게 말해도 돼.
             </div>
             <button className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: '14px' }} onClick={acceptPromise}>약속할게요</button>
@@ -815,7 +815,7 @@ const StudentDashboard = () => {
       {/* 캐릭터 변경 모달 */}
       {isEditingProfile && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(17,24,39,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1100 }} onClick={() => setIsEditingProfile(false)}>
-          <div onClick={e => e.stopPropagation()} style={{ background: 'white', padding: '28px', borderRadius: '24px', width: '92%', maxWidth: '400px', textAlign: 'center', boxShadow: 'var(--shadow-lg)' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'white', padding: '28px', borderRadius: '18px', width: '92%', maxWidth: '400px', textAlign: 'center', boxShadow: 'var(--shadow-lg)' }}>
             <h3 style={{ marginTop: 0, marginBottom: '14px' }}>내 캐릭터 바꾸기</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', maxHeight: '300px', overflowY: 'auto', padding: '4px', marginBottom: '20px' }}>
               {AVATAR_LIST.map(emoji => (
@@ -836,7 +836,7 @@ const StudentDashboard = () => {
       {/* 비속어 경고 모달 */}
       {isBanned && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(17,24,39,0.75)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 }}>
-          <div className="glass-card" style={{ background: 'white', padding: '36px', borderRadius: '24px', width: '92%', maxWidth: '400px', textAlign: 'center' }}>
+          <div className="glass-card" style={{ background: 'white', padding: '36px', borderRadius: '18px', width: '92%', maxWidth: '400px', textAlign: 'center' }}>
             <div style={{ fontSize: '3rem', marginBottom: '12px' }}>🌳</div>
             <h2 style={{ marginTop: 0, fontSize: '1.4rem' }}>잠깐, 그 말은 나무가 들으면 슬퍼</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: 1.6, margin: '10px 0 24px' }}>
@@ -856,7 +856,7 @@ const StudentDashboard = () => {
               <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.85rem' }}>네 이야기를 끝까지 들어줄게. 여기서 한 말은 선생님이 너를 돕는 데만 써.</p>
             </div>
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#38a169', display: 'inline-block' }} /> 오늘 기분: {mood}
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#2f9e5b', display: 'inline-block' }} /> 오늘 기분: {mood}
               <button onClick={() => setGrowthOpen(true)} title="나의 성장 기록" style={{ background: 'var(--primary-light)', border: '1px solid transparent', color: 'var(--primary-color)', borderRadius: '999px', padding: '4px 10px', cursor: 'pointer', fontWeight: 700, fontSize: '0.78rem' }}>
                 🌱 성장 {monthCounts.length}
               </button>

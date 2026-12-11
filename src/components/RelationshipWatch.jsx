@@ -10,7 +10,7 @@ import { buildClassGraph, crossCheckConflict } from '../utils/studentSignals';
  * - 반복 호소: 같은 상대를 3회 이상 언급 → 사실 확인 전 판단 보류를 권한다.
  * - 고립·외로움 신호는 소속감 지원의 출발점으로 다룬다.
  */
-const genderColor = (g) => (g === '남' ? '#2b6cb0' : g === '여' ? '#b83280' : '#2d3748');
+const genderColor = (g) => (g === '남' ? '#2b6cb0' : g === '여' ? '#b83280' : '#0b1224');
 const Name = ({ s }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 700, color: genderColor(s.gender), whiteSpace: 'nowrap' }} title={s.nickname && s.nickname !== s.realName ? `닉네임: ${s.nickname}` : undefined}>
     <span style={{ fontSize: '1.15rem', lineHeight: 1 }}>{s.avatar || '👤'}</span>{s.realName || s.nickname}
@@ -62,7 +62,7 @@ const RelationshipWatch = ({ studentsData = [], teacherProfile }) => {
   return (
     <div data-tour="page" className="glass-card rw-page">
       <div className="rw-head">
-        <div className="rw-title"><HeartHandshake size={20} color="#e53e3e" /> 관계 신호</div>
+        <div className="rw-title"><HeartHandshake size={20} color="#d92d20" /> 관계 신호</div>
         <div className="rw-stats">
           <span className="rw-stat orange">갈등 보고 <b>{a.edges.length}</b></span>
           <span className="rw-stat yellow">반복 호소 <b>{a.repeated.length}</b></span>
@@ -73,8 +73,8 @@ const RelationshipWatch = ({ studentsData = [], teacherProfile }) => {
       <div className="rw-notice"><Info size={14} /> 모두 <b>학생이 챗봇에게 말한 내용</b>입니다. 센셀은 사실을 판정하지 않습니다 — 교차 정보를 보고 직접 확인해 주세요.</div>
       <CurriculumEvidence activity="conflictHandling" teacherProfile={teacherProfile} seoulAreas={['대인관계']} compact />
 
-      <Sec icon={<AlertTriangle size={17} color="#dd6b20" />} title="갈등 보고" count={a.edges.length} sub="상호 갈등은 중재 대화 우선, 일방 보고는 교차 정보로 판단">
-        {a.edges.length === 0 ? <p className="rw-empty">보고된 갈등이 없습니다 🎉</p> : (
+      <Sec icon={<AlertTriangle size={17} color="#c8601a" />} title="갈등 보고" count={a.edges.length} sub="상호 갈등은 중재 대화 우선, 일방 보고는 교차 정보로 판단">
+        {a.edges.length === 0 ? <p className="rw-empty">보고된 갈등이 없습니다 </p> : (
           <div className="rw-list">
             {a.edges.map((e, i) => (
               <div key={i} className={`rw-conf ${e.mutual ? 'mutual' : ''}`}>
@@ -99,7 +99,7 @@ const RelationshipWatch = ({ studentsData = [], teacherProfile }) => {
         )}
       </Sec>
 
-      <Sec icon={<Repeat size={17} color="#975a16" />} title="반복 호소" count={a.repeated.length} sub="같은 친구 3회 이상 — 판단 보류, 보고 학생에게 '네가 바라는 건?'">
+      <Sec icon={<Repeat size={17} color="#7a5a14" />} title="반복 호소" count={a.repeated.length} sub="같은 친구 3회 이상 — 판단 보류, 보고 학생에게 '네가 바라는 건?'">
         {a.repeated.length === 0 ? <p className="rw-empty">반복 호소가 없습니다.</p> : (
           <div className="rw-chips">
             {a.repeated.map((r, i) => <div key={i} className="rw-chip yellow"><Name s={r.from} /><span className="rw-arrow">→</span><Name s={r.to} /><b>{r.n}회</b></div>)}
@@ -107,23 +107,23 @@ const RelationshipWatch = ({ studentsData = [], teacherProfile }) => {
         )}
       </Sec>
 
-      <Sec icon={<UserX size={17} color="#805ad5" />} title="관계망 미연결" count={a.isolated.length} unit="명" sub="지목한 적도 받은 적도 없음 — 참여 여부부터 확인">
-        {a.isolated.length === 0 ? <p className="rw-empty">모든 학생이 관계망에 연결되어 있습니다 🎉</p> : (
+      <Sec icon={<UserX size={17} color="#6d55c9" />} title="관계망 미연결" count={a.isolated.length} unit="명" sub="지목한 적도 받은 적도 없음 — 참여 여부부터 확인">
+        {a.isolated.length === 0 ? <p className="rw-empty">모든 학생이 관계망에 연결되어 있습니다 </p> : (
           <div className="rw-chips">
             {a.isolated.map(s => <div key={s.id} className="rw-chip purple"><Name s={s} /><span className="rw-meta">기분 {s.mood || '?'} · 대화 {(s.sessionDates || []).length || ((s.messages || []).length ? 1 : 0)}일</span></div>)}
           </div>
         )}
       </Sec>
 
-      <Sec icon={<CloudRain size={17} color="#3182ce" />} title="외로움 신호" count={a.lonely.length} unit="명" sub="지목 관계가 있는 친구와의 접점을 먼저">
-        {a.lonely.length === 0 ? <p className="rw-empty">외로움 신호가 없습니다 🎉</p> : (
+      <Sec icon={<CloudRain size={17} color="#2f62d8" />} title="외로움 신호" count={a.lonely.length} unit="명" sub="지목 관계가 있는 친구와의 접점을 먼저">
+        {a.lonely.length === 0 ? <p className="rw-empty">외로움 신호가 없습니다 </p> : (
           <div className="rw-chips">
             {a.lonely.map(l => <div key={l.student.id} className="rw-chip blue"><Name s={l.student} /><b>{l.count}회</b><span className="rw-meta">받은 지목 {l.received} · 지목 {l.given}명{l.last ? ` · 최근 ${fmt(l.last)}` : ''}</span></div>)}
           </div>
         )}
       </Sec>
 
-      <p className="rw-foot">💡 갈등이 보고된 두 학생은 [자리 배치]에서 자동으로 떨어지고, 개별 지도는 [맞춤 처방]에서 근거와 함께 제안됩니다. 갈등 수집을 끄려면 [챗봇 설정] '긍정 지목만'.</p>
+      <p className="rw-foot">갈등이 보고된 두 학생은 [자리 배치]에서 자동으로 떨어지고, 개별 지도는 [맞춤 처방]에서 근거와 함께 제안됩니다. 갈등 수집을 끄려면 [챗봇 설정] '긍정 지목만'.</p>
     </div>
   );
 };

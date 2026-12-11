@@ -391,7 +391,7 @@ const TeacherSetup = () => {
         </div>
 
         {verified === false && (
-          <section className="setup-card create-card" style={{ borderColor: '#fde68a', boxShadow: '0 12px 30px rgba(214,158,46,0.12)' }}>
+          <section className="setup-card create-card" style={{ borderColor: '#eedfb0', boxShadow: '0 12px 30px rgba(214,158,46,0.12)' }}>
             <div className="create-form-title">선생님 확인 <span>학급을 만들려면 교사용 코드를 한 번만 입력해 주세요. 데모 학급 체험은 코드 없이 가능해요.</span></div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
               <input className="code-input" style={{ flex: '1 1 220px', fontSize: '1.15rem', letterSpacing: '3px' }} value={inviteInput} onChange={e => { setInviteInput(e.target.value.toUpperCase()); setInviteError(''); }} placeholder="교사용 코드" onKeyDown={e => e.key === 'Enter' && verifyTeacher()} disabled={inviteBusy} />
@@ -420,7 +420,7 @@ const TeacherSetup = () => {
           <p className="setup-empty">불러오는 중…</p>
         ) : myClasses.length === 0 ? (verified === false ? null :
           <div className="setup-card" style={{ textAlign: 'center', padding: '28px' }}>
-            <div style={{ fontSize: '2rem' }}>🏫</div>
+            <div style={{ fontSize: '2rem' }}></div>
             <div style={{ fontWeight: 800, color: 'var(--text-strong)', marginTop: '6px' }}>아직 만든 학급이 없어요</div>
             <div className="setup-empty" style={{ marginTop: '4px' }}>위에서 새 학급을 만들거나, 데모 학급 체험으로 먼저 둘러보세요.</div>
           </div>
@@ -481,8 +481,8 @@ const TeacherSetup = () => {
               <label><span className="lbl">학급 이름</span><input type="text" value={editName} onChange={e => setEditName(e.target.value)} disabled={editBusy} autoFocus /></label>
               <label><span className="lbl">학급 코드 <em>영문·숫자 3~12자</em></span><input type="text" value={editCode} onChange={e => setEditCode(e.target.value.toUpperCase().replace(/[^A-Za-z0-9]/g, ''))} disabled={editBusy} style={{ fontFamily: 'Inter, monospace', letterSpacing: '2px', fontWeight: 700 }} /></label>
             </div>
-            {editCode.trim() !== editTarget.classCode && <div style={{ marginTop: '10px', fontSize: '0.82rem', color: '#975a16', background: '#fffbea', border: '1px solid #f6e05e', borderRadius: '10px', padding: '8px 10px', lineHeight: 1.5 }}>코드를 바꾸면 학생들은 <b>새 코드로 다시 입장</b>해야 해요. 칠판·알림장의 코드도 함께 바꿔 주세요.</div>}
-            {editProgress && <div style={{ marginTop: '10px', fontSize: '0.85rem', color: editProgress.includes('오류') || editProgress.includes('입력') || editProgress.includes('사용 중') ? '#e53e3e' : 'var(--text-muted)' }}>{editBusy ? '⏳ ' : ''}{editProgress}</div>}
+            {editCode.trim() !== editTarget.classCode && <div style={{ marginTop: '10px', fontSize: '0.82rem', color: '#7a5a14', background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '10px', padding: '8px 10px', lineHeight: 1.5 }}>코드를 바꾸면 학생들은 <b>새 코드로 다시 입장</b>해야 해요. 칠판·알림장의 코드도 함께 바꿔 주세요.</div>}
+            {editProgress && <div style={{ marginTop: '10px', fontSize: '0.85rem', color: editProgress.includes('오류') || editProgress.includes('입력') || editProgress.includes('사용 중') ? '#d92d20' : 'var(--text-muted)' }}>{editBusy ? '⏳ ' : ''}{editProgress}</div>}
             <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
               <button className="btn btn-secondary" style={{ flex: 1 }} disabled={editBusy} onClick={() => setEditTarget(null)}>취소</button>
               <button className="btn btn-primary" style={{ flex: 1.4 }} disabled={editBusy} onClick={runEditClass}>{editBusy ? '저장 중…' : '저장'}</button>
@@ -495,7 +495,7 @@ const TeacherSetup = () => {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }} onClick={() => !deletingCode && setDeleteTarget(null)}>
           <div className="glass-card" style={{ width: '100%', maxWidth: '440px', background: 'white', borderRadius: '22px', padding: '26px', boxShadow: '0 24px 60px rgba(0,0,0,0.3)' }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-              <div style={{ width: 44, height: 44, borderRadius: '14px', background: '#fff5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Trash2 size={22} color="#e53e3e" /></div>
+              <div style={{ width: 44, height: 44, borderRadius: '14px', background: '#fdf3f2', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Trash2 size={22} color="#d92d20" /></div>
               <div>
                 <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--text-strong)' }}>학급 삭제</div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{deleteTarget.className || deleteTarget.classCode}</div>
@@ -512,10 +512,10 @@ const TeacherSetup = () => {
               onKeyDown={e => e.key === 'Enter' && runDeleteClass()}
               style={{ fontSize: '1.15rem', letterSpacing: '3px' }}
             />
-            {deleteProgress && <div style={{ marginTop: '10px', fontSize: '0.85rem', color: deleteProgress.startsWith('삭제 중 오류') ? '#e53e3e' : 'var(--text-muted)' }}>{deletingCode ? '⏳ ' : ''}{deleteProgress}</div>}
+            {deleteProgress && <div style={{ marginTop: '10px', fontSize: '0.85rem', color: deleteProgress.startsWith('삭제 중 오류') ? '#d92d20' : 'var(--text-muted)' }}>{deletingCode ? '⏳ ' : ''}{deleteProgress}</div>}
             <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
               <button className="btn btn-secondary" style={{ flex: 1 }} disabled={!!deletingCode} onClick={() => setDeleteTarget(null)}>취소</button>
-              <button style={{ flex: 1.4, padding: '12px', borderRadius: '12px', border: 'none', background: deleteTyped.trim().toUpperCase() === deleteTarget.classCode.toUpperCase() && !deletingCode ? '#e53e3e' : '#fed7d7', color: 'white', fontWeight: 800, cursor: deleteTyped.trim().toUpperCase() === deleteTarget.classCode.toUpperCase() && !deletingCode ? 'pointer' : 'not-allowed' }} disabled={deleteTyped.trim().toUpperCase() !== deleteTarget.classCode.toUpperCase() || !!deletingCode} onClick={runDeleteClass}>
+              <button style={{ flex: 1.4, padding: '12px', borderRadius: '12px', border: 'none', background: deleteTyped.trim().toUpperCase() === deleteTarget.classCode.toUpperCase() && !deletingCode ? '#d92d20' : '#f6d9d6', color: 'white', fontWeight: 800, cursor: deleteTyped.trim().toUpperCase() === deleteTarget.classCode.toUpperCase() && !deletingCode ? 'pointer' : 'not-allowed' }} disabled={deleteTyped.trim().toUpperCase() !== deleteTarget.classCode.toUpperCase() || !!deletingCode} onClick={runDeleteClass}>
                 {deletingCode ? '삭제 중…' : '영구 삭제'}
               </button>
             </div>

@@ -18,7 +18,7 @@ const ConsultPrep = ({ studentsData = [], gradeLabel, className }) => {
     const w = window.open('', '_blank');
     if (!w) return;
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    w.document.write(`<html><head><title>학부모 상담 준비 카드 — ${esc(className)}</title><style>body{font-family:'Malgun Gothic',sans-serif;font-size:12px;color:#222;margin:18mm}pre{white-space:pre-wrap;font-family:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:0 0 10px;page-break-inside:avoid}.hd{font-size:11px;color:#718096;margin-bottom:12px}</style></head><body><div class="hd">교사 열람 전용 · 학생 개인 신호 포함 · 상담 후 파쇄 · ${esc(className)} · ${new Date().toLocaleDateString('ko-KR')}</div>${cards.map(c => `<pre>${esc(c.text)}</pre>`).join('')}</body></html>`);
+    w.document.write(`<html><head><title>학부모 상담 준비 카드 — ${esc(className)}</title><style>body{font-family:'Malgun Gothic',sans-serif;font-size:12px;color:#222;margin:18mm}pre{white-space:pre-wrap;font-family:inherit;border:1px solid #d3dae5;border-radius:8px;padding:10px 12px;margin:0 0 10px;page-break-inside:avoid}.hd{font-size:11px;color:#5b6678;margin-bottom:12px}</style></head><body><div class="hd">교사 열람 전용 · 학생 개인 신호 포함 · 상담 후 파쇄 · ${esc(className)} · ${new Date().toLocaleDateString('ko-KR')}</div>${cards.map(c => `<pre>${esc(c.text)}</pre>`).join('')}</body></html>`);
     w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
   };
 
@@ -26,8 +26,8 @@ const ConsultPrep = ({ studentsData = [], gradeLabel, className }) => {
     <section className="cp-wrap">
       <div className="cp-head">
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#2d3748', display: 'flex', alignItems: 'center', gap: '8px' }}><MessageSquareHeart size={18} color="#805ad5" /> 학부모 상담 준비 카드 <span className="cp-badge"><ShieldCheck size={12} /> 교사 열람용</span></h3>
-          <p style={{ margin: '4px 0 0', color: '#718096', fontSize: '0.86rem', lineHeight: 1.55 }}>상담 주간에 학생 1명당 30초. <b>강점 먼저</b>, 숫자는 우리 아이 것만, 다른 학생 이름·대화 내용·판정어는 들어가지 않습니다. "함께 지켜볼 점"은 선생님이 말할지 결정하는 메모입니다.</p>
+          <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0b1224', display: 'flex', alignItems: 'center', gap: '8px' }}><MessageSquareHeart size={18} color="#6d55c9" /> 학부모 상담 준비 카드 <span className="cp-badge"><ShieldCheck size={12} /> 교사 열람용</span></h3>
+          <p style={{ margin: '4px 0 0', color: '#5b6678', fontSize: '0.86rem', lineHeight: 1.55 }}>상담 주간에 학생 1명당 30초. <b>강점 먼저</b>, 숫자는 우리 아이 것만, 다른 학생 이름·대화 내용·판정어는 들어가지 않습니다. "함께 지켜볼 점"은 선생님이 말할지 결정하는 메모입니다.</p>
         </div>
         <div className="cp-tools">
           <select value={periodKey} onChange={e => setPeriodKey(e.target.value)} className="cp-select">
@@ -45,12 +45,12 @@ const ConsultPrep = ({ studentsData = [], gradeLabel, className }) => {
               <span className="cp-meta">{c.received > 0 ? `★${c.received}` : '·'}{c.watch.length ? ` · 메모 ${c.watch.length}` : ''}</span>
             </button>
           ))}
-          {!cards.length && <div style={{ color: '#a0aec0', fontSize: '0.88rem', padding: '12px' }}>학생 데이터가 없습니다.</div>}
+          {!cards.length && <div style={{ color: '#94a0b3', fontSize: '0.88rem', padding: '12px' }}>학생 데이터가 없습니다.</div>}
         </div>
         {card && (
           <div className="cp-card">
             <div className="cp-card-head">
-              <span style={{ fontWeight: 800, color: '#2d3748' }}>{card.student.avatar || ''} {card.student.realName || card.student.nickname}</span>
+              <span style={{ fontWeight: 800, color: '#0b1224' }}>{card.student.avatar || ''} {card.student.realName || card.student.nickname}</span>
               <span className="cp-chips">
                 <span className="chip">대화 {card.days}일</span>
                 <span className="chip">받은 지목 {card.received}</span>

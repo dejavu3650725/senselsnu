@@ -18,9 +18,9 @@ const CurriculumEvidence = ({ activity, teacherProfile, seoulAreas = [], dark = 
   const seoul = seoulAreas.length ? standardsFor(gradeLabel, seoulAreas).slice(0, 3) : [];
   if (!act || (!codes.length && !seoul.length)) return null;
   const nextBand = isNextBandNote(teacherProfile?.selLevel, teacherProfile?.gradeYear);
-  const fg = dark ? '#cbd5e1' : '#553c9a';
-  const bg = dark ? 'rgba(15,23,42,0.75)' : '#faf5ff';
-  const border = dark ? 'rgba(255,255,255,0.12)' : '#e9d8fd';
+  const fg = dark ? '#d3dae5' : '#4b3a94';
+  const bg = dark ? 'rgba(15,23,42,0.75)' : '#f5f3fb';
+  const border = dark ? 'rgba(255,255,255,0.12)' : '#ddd6f3';
 
   return (
     <div className="no-print" style={{ background: bg, border: `1px solid ${border}`, borderRadius: '10px', padding: compact ? '5px 10px' : '8px 12px', fontSize: '0.76rem', color: fg, lineHeight: 1.5, maxWidth: '100%' }}>
