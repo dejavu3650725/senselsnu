@@ -2,50 +2,47 @@ import React, { useState, useMemo } from 'react';
 import { X } from 'lucide-react';
 
 /**
- * 학생 관계망 소시오그램 (원형 배치)
- * - 학생 전원을 원 둘레에 고정 배치 → 겹침 없이 항상 한 화면에 전체 학급이 보임
- * - 라벨은 실명만 표시 (성별 색상: 파랑=남, 분홍=여)
- * - 금색 굵은 선 = 서로 지목(쌍방), 회색 화살표 = 한쪽 지목 (지목한 학생 → 받은 학생)
- * - 별 클릭 시 해당 학생의 관계만 강조 + 우측 상세 패널
+ * 학생 관계망 소시오그램: 우리 반 별자리
+ * - 과녁 배치(target sociogram): 지목을 많이 받은 별일수록 가운데 궤도에, 적게 받은 별일수록 바깥 궤도에 놓는다.
+ *   같은 궤도 안에서는 서로 이어진 학생끼리 가까이 오도록 각도를 정한다.
+ * - 지목의 방향은 움직임으로 읽힌다: 작은 빛이 지목한 별에서 지목받은 별로 흐른다.
+ *   금색 선 = 서로 지목(빛이 양쪽으로), 옅은 선 = 한쪽 지목.
+ * - 별에 마우스를 올리면 그 학생의 관계만 남고, 누르면 고정되어 상세 패널이 열린다.
+ * - 자료 계산(지목 매칭, 서로/한쪽 구분)은 그대로이고 그리는 방식만 바꿨다.
  */
 
 // 성별에 따른 이름 색상 (어두운 배경 위 밝은 톤)
 const genderLabelColor = (gender) => {
-  if (gender === '남') return '#7cc4ff';
-  if (gender === '여') return '#ff9ecf';
+  if (gender === '남') return '#9cc8ff';
+  if (gender === '여') return '#ffb3d6';
   return 'rgba(255, 255, 255, 0.9)';
 };
 
 // 기분에 따른 별 색상
 const moodColor = (mood) => {
-  if (mood === '보통') return '#fbbf24';
-  if (mood === '힘듦') return '#f87171';
-  return '#60a5fa';
+  if (mood === '보통') return '#ffd166';
+  if (mood === '힘듦') return '#ff8a8a';
+  return '#8fbcff';
 };
 
-// SVG 별(5꼭짓점) 폴리곤 좌표 생성
-const starPoints = (cx, cy, outerR, innerR) => {
-  const pts = [];
-  let rot = -Math.PI / 2;
-  const step = Math.PI / 5;
-  for (let i = 0; i < 5; i++) {
-    pts.push(`${cx + Math.cos(rot) * outerR},${cy + Math.sin(rot) * outerR}`);
-    rot += step;
-    pts.push(`${cx + Math.cos(rot) * innerR},${cy + Math.sin(rot) * innerR}`);
-    rot += step;
-  }
-  return pts.join(' ');
-};
-
-const VIEW_W = 900;
-const VIEW_H = 460;
+const VIEW_W = 1000;
+const VIEW_H = 600;
 const CX = VIEW_W / 2;
-const CY = VIEW_H / 2;
-const RY = VIEW_H / 2 - 40;
-const RX = RY; // 원형 배치 (이름 라벨 여백은 세로 기준으로 확보)
+const CY = VIEW_H / 2 - 6;
+const R_MAX = 236;   // 가장 바깥 궤도(세로 반지름)
+const AX = 1.62;     // 가로로 넓힌 비율 (화면이 가로로 길다)
+const MIN_GAP = 74;  // 별과 이름표가 겹치지 않을 최소 거리
+
+// 뒤에 깔리는 먼 별 (자리 고정)
+const DUST = Array.from({ length: 46 }, (_, i) => {
+  const r = (n) => { const x = Math.sin((i + 1) * n) * 43758.5453; return x - Math.floor(x); };
+  return [r(12.9898) * VIEW_W, r(78.233) * VIEW_H, 0.5 + r(39.425) * 0.9, r(5.17)];
+});
 
 const Sociogram = ({ studentsData = [], teacherProfile }) => {
   const [selectedId, setSelectedId] = useState(null);
+  const [hoverId, setHoverId] = useState(null);
+  const [show, setShow] = useState('all'); // all | mutual
 
   const { nodes, links } = useMemo(() => {
     // 닉네임 기준 중복 제거 (동일 닉네임은 최신 데이터로 통합)
@@ -146,16 +143,40 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
       remaining.delete(pick);
     }
 
-    // 원 위 좌표 계산
+    // 과녁 배치: 받은 지목이 많을수록 가운데. 각도는 위에서 정한 이웃 순서를 따른다.
     const nodeById = new Map(nodeList.map(n => [n.id, n]));
+    const maxRec = Math.max(1, ...nodeList.map(n => n.received));
     const n = order.length;
     order.forEach((id, i) => {
-      const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
       const node = nodeById.get(id);
-      node.angle = angle;
-      node.x = CX + Math.cos(angle) * RX;
-      node.y = CY + Math.sin(angle) * RY;
+      node.angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      node.ring = R_MAX * (1 - 0.9 * (node.received / maxRec));
+      node.linked = (adj.get(id)?.size || 0) > 0;
+      node.u = Math.cos(node.angle) * node.ring;
+      node.v = Math.sin(node.angle) * node.ring;
     });
+    // 겹침 풀기: 서로 밀어내고, 자기 궤도로 되돌리기를 되풀이한다 (항상 같은 결과)
+    const gap = MIN_GAP / AX;
+    for (let it = 0; it < 220; it++) {
+      for (let i = 0; i < nodeList.length; i++) {
+        for (let j = i + 1; j < nodeList.length; j++) {
+          const a = nodeList[i], b = nodeList[j];
+          let du = b.u - a.u, dv = (b.v - a.v) * 1.25;
+          let d = Math.sqrt(du * du + dv * dv);
+          if (d < 0.01) { du = Math.cos(i * 2.4); dv = Math.sin(i * 2.4); d = 1; }
+          if (d < gap) { const push = (gap - d) / 2; const ux = du / d, uy = dv / d; a.u -= ux * push; a.v -= (uy * push) / 1.25; b.u += ux * push; b.v += (uy * push) / 1.25; }
+        }
+      }
+      nodeList.forEach(nd => {
+        const r = Math.sqrt(nd.u * nd.u + nd.v * nd.v) || 1;
+        const k = 1 + ((nd.ring - r) / r) * 0.35;
+        nd.u *= k; nd.v *= k;
+        const r2 = Math.sqrt(nd.u * nd.u + nd.v * nd.v);
+        if (r2 > R_MAX) { nd.u *= R_MAX / r2; nd.v *= R_MAX / r2; }
+      });
+    }
+    nodeList.forEach(nd => { nd.x = CX + nd.u * AX; nd.y = CY + nd.v; nd.far = Math.min(1, Math.sqrt(nd.u * nd.u + nd.v * nd.v) / R_MAX); });
+    nodeList.maxRec = maxRec;
 
     return { nodes: nodeList, links: linkList };
   }, [studentsData]);
@@ -186,15 +207,16 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
     return { node, outgoing: outgoing.filter(Boolean), incoming: incoming.filter(Boolean), mutual: mutual.filter(Boolean), conflictNames };
   }, [selectedId, links, nodes, nodeById]);
 
-  const isLinkActive = (l) => !selectedId || l.source === selectedId || l.target === selectedId;
+  const focusId = selectedId || hoverId;
+  const touches = (l, id) => l.source === id || l.target === id;
   const isNodeActive = (id) => {
-    if (!selectedId) return true;
-    if (id === selectedId) return true;
-    return links.some(l => (l.source === selectedId && l.target === id) || (l.target === selectedId && l.source === id));
+    if (!focusId) return true;
+    if (id === focusId) return true;
+    return links.some(l => (l.source === focusId && l.target === id) || (l.target === focusId && l.source === id));
   };
 
   // 별 크기: 받은 지목 수 비례 (상한)
-  const starSize = (node) => 7 + Math.min(9, node.received * 1.6);
+  const starSize = (node) => 4.2 + Math.min(7.5, node.received * 1.25);
 
   // 선의 양 끝을 별 크기만큼 안쪽으로 당김
   const linkEnds = (l) => {
@@ -206,203 +228,154 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
     const dist = Math.sqrt(dx * dx + dy * dy) || 1;
     const ux = dx / dist;
     const uy = dy / dist;
-    const sOff = starSize(s) + 3;
-    const tOff = starSize(t) + 6;
-    return {
-      x1: s.x + ux * sOff, y1: s.y + uy * sOff,
-      x2: t.x - ux * tOff, y2: t.y - uy * tOff,
-      s, t
-    };
+    const sOff = starSize(s) + 5;
+    const tOff = starSize(t) + 7;
+    return { x1: s.x + ux * sOff, y1: s.y + uy * sOff, x2: t.x - ux * tOff, y2: t.y - uy * tOff, s, t, dist };
   };
 
-  // 라벨 위치: 원 바깥쪽
-  const labelPos = (node) => {
-    const lx = CX + Math.cos(node.angle) * (RX + 22);
-    const ly = CY + Math.sin(node.angle) * (RY + 18);
-    const c = Math.cos(node.angle);
-    const anchor = c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle';
-    return { lx, ly, anchor };
-  };
+  const mutualCount = links.filter(l => l.mutual).length;
+  const oneWayCount = links.length - mutualCount;
+  const aloneCount = nodes.filter(n => !n.linked).length;
+  const maxRec = nodes.maxRec || 1;
+  const rings = Array.from({ length: maxRec + 1 }, (_, k) => k).filter(k => maxRec <= 6 || k % 2 === 0 || k === maxRec);
+  const shown = links.filter(l => show === 'all' || l.mutual);
 
-  const rowStyle = { display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' };
-  const chip = (n, borderColor) => (
-    <span key={n.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 8px', borderRadius: '10px', border: `1px solid ${borderColor}`, fontSize: '0.78rem', color: genderLabelColor(n.gender), background: 'rgba(255,255,255,0.06)' }}>
-      {n.realName}
-    </span>
+  const chip = (n) => (
+    <button key={n.id} className="sg-chip" style={{ color: genderLabelColor(n.gender) }} onClick={() => setSelectedId(n.id)}>{n.realName}</button>
+  );
+  const group = (cls, title, list) => (
+    <div className={`sg-group ${cls}`}>
+      <div className="sg-group-title"><i />{title}<b>{list.length}</b></div>
+      <div className="sg-chips">{list.length > 0 ? list.map(chip) : <span className="sg-none">없음</span>}</div>
+    </div>
   );
 
   return (
-    <div data-tour="sociogram" className="glass-card widget sociogram-widget" style={{ padding: 0, overflow: 'hidden', background: '#0f172a', position: 'relative', display: 'flex', flexDirection: 'column', gap: 0 }}>
-      <div className="widget-title" style={{ padding: '14px 18px 4px', color: 'white', display: 'flex', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap', flexShrink: 0 }}>
-        학생 관계망 소시오그램
-        <span style={{ fontSize: '0.72rem', fontWeight: 'normal', color: '#94a3b8' }}>별을 클릭하면 그 학생의 관계만 강조됩니다</span>
+    <div data-tour="sociogram" className={`glass-card widget sociogram-widget sg${focusId ? ' has-focus' : ''}`}>
+      <div className="sg-head">
+        <div className="sg-title">
+          우리 반 별자리
+          <span>관계망 소시오그램</span>
+        </div>
+        <div className="sg-stats">
+          <span><b>{nodes.length}</b>별</span>
+          <span className="gold"><b>{mutualCount}</b>서로 지목</span>
+          <span><b>{oneWayCount}</b>한쪽 지목</span>
+          <span className={aloneCount ? 'alone' : ''}><b>{aloneCount}</b>혼자인 별</span>
+        </div>
+        <div className="sg-seg" role="group" aria-label="보이는 선">
+          <button className={show === 'all' ? 'on' : ''} onClick={() => setShow('all')}>전체</button>
+          <button className={show === 'mutual' ? 'on' : ''} onClick={() => setShow('mutual')}>서로 지목만</button>
+        </div>
       </div>
 
-      {/* 컴팩트 범례 */}
-      <div style={{ order: 3, flexShrink: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: '0.72rem', color: '#cbd5e1', padding: '6px 18px 10px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-        <span><b style={{ color: '#7cc4ff' }}>파랑</b>=남 <b style={{ color: '#ff9ecf' }}>분홍</b>=여</span>
-        <span>별색: <b style={{ color: '#60a5fa' }}>좋음</b> <b style={{ color: '#fbbf24' }}>보통</b> <b style={{ color: '#f87171' }}>힘듦</b></span>
-        <span><b style={{ color: '#ffd700' }}>― 금색</b>=서로 지목</span>
-        <span style={{ color: '#94a3b8' }}>→ 회색 화살표=한쪽 지목</span>
-        <span style={{ color: '#94a3b8' }}>별 클수록 지목 많이 받음</span>
+      <div className="sg-legend">
+        <span>가운데일수록 지목을 많이 받은 별</span>
+        <span><i className="dot good" />좋음 <i className="dot mid" />보통 <i className="dot low" />힘듦</span>
+        <span><i className="ln gold" />서로 지목</span>
+        <span><i className="ln" />한쪽 지목, 빛이 흐르는 쪽이 지목받은 친구</span>
+        <span><i className="dot ring" />아직 이어지지 않은 별</span>
       </div>
 
-      {/* 학생 상세 패널 */}
       {selectedInfo && (
-        <div className="glass-panel" style={{ position: 'absolute', top: 16, right: 16, width: '235px', maxHeight: 'calc(100% - 32px)', overflowY: 'auto', padding: '14px', zIndex: 20, background: 'rgba(15, 23, 42, 0.94)', border: '1px solid rgba(255,255,255,0.15)', color: '#e2e8f0' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className={`sg-panel${selectedInfo.node.x > CX ? ' left' : ''}`}>
+          <div className="sg-panel-head">
             <div>
-              <div style={{ fontWeight: 'bold', fontSize: '1.05rem', color: genderLabelColor(selectedInfo.node.gender) }}>
-                {selectedInfo.node.realName}
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 'normal', marginLeft: '6px' }}>{selectedInfo.node.gender}</span>
-              </div>
-              <div style={{ fontSize: '0.76rem', color: '#94a3b8' }}>기분: {selectedInfo.node.mood} · 받은 지목 {selectedInfo.node.received}회
-                {selectedInfo.node.lonelyCount > 0 && <span style={{ color: '#7cc4ff' }}> · 💧외로움 {selectedInfo.node.lonelyCount}회</span>}
+              <div className="sg-panel-name" style={{ color: genderLabelColor(selectedInfo.node.gender) }}>{selectedInfo.node.realName}</div>
+              <div className="sg-panel-sub">
+                기분 {selectedInfo.node.mood} · 받은 지목 {selectedInfo.node.received}
+                {selectedInfo.node.lonelyCount > 0 && <> · 외로움 {selectedInfo.node.lonelyCount}회</>}
               </div>
             </div>
-            <button onClick={() => setSelectedId(null)} style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0 }}>
-              <X size={18} />
-            </button>
+            <button onClick={() => setSelectedId(null)} className="sg-x" aria-label="닫기"><X size={18} /></button>
           </div>
-
-          <div style={{ marginTop: '10px' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#ffd700' }}>💛 서로 지목 ({selectedInfo.mutual.length})</div>
-            <div style={rowStyle}>
-              {selectedInfo.mutual.length > 0 ? selectedInfo.mutual.map(n => chip(n, 'rgba(255,215,0,0.5)')) : <span style={{ fontSize: '0.75rem', color: '#64748b' }}>없음</span>}
-            </div>
-          </div>
-          <div style={{ marginTop: '8px' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#93c5fd' }}>→ 내가 지목 ({selectedInfo.outgoing.length})</div>
-            <div style={rowStyle}>
-              {selectedInfo.outgoing.length > 0 ? selectedInfo.outgoing.map(n => chip(n, 'rgba(147,197,253,0.4)')) : <span style={{ fontSize: '0.75rem', color: '#64748b' }}>없음</span>}
-            </div>
-          </div>
-          <div style={{ marginTop: '8px' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#86efac' }}>← 나를 지목 ({selectedInfo.incoming.length})</div>
-            <div style={rowStyle}>
-              {selectedInfo.incoming.length > 0 ? selectedInfo.incoming.map(n => chip(n, 'rgba(134,239,172,0.4)')) : <span style={{ fontSize: '0.75rem', color: '#64748b' }}>없음</span>}
-            </div>
-          </div>
-
+          {group('mutual', '서로 지목', selectedInfo.mutual)}
+          {group('out', '내가 지목', selectedInfo.outgoing)}
+          {group('in', '나를 지목', selectedInfo.incoming)}
           {selectedInfo.conflictNames.length > 0 && (
-            <div style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '10px', background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.4)' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 'bold', color: '#f87171' }}>⚡ 갈등 신호: {selectedInfo.conflictNames.join(', ')}</div>
-            </div>
+            <div className="sg-note red">갈등 신호: {selectedInfo.conflictNames.join(', ')}</div>
           )}
           {selectedInfo.mutual.length === 0 && selectedInfo.outgoing.length === 0 && selectedInfo.incoming.length === 0 && (
-            <div style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '10px', background: 'rgba(167,139,250,0.12)', border: '1px solid rgba(167,139,250,0.4)', fontSize: '0.76rem', color: '#c4b5fd' }}>
-              🏝 관계망에 연결되지 않은 학생 (고립 위험 관찰 필요)
-            </div>
+            <div className="sg-note">아직 누구와도 이어지지 않은 별입니다. 고립 위험을 살펴 주세요.</div>
           )}
         </div>
       )}
 
       {nodes.length === 0 ? (
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#cbd5e1' }}>
-          학생 데이터가 없습니다. (학생이 대화하면 별이 생성됩니다)
-        </div>
+        <div className="sg-empty">아직 별이 없습니다. 학생이 대화를 시작하면 별이 하나씩 뜹니다.</div>
       ) : (
-        <div style={{ flex: '1 1 0', minHeight: 0, position: 'relative' }}>
-        <svg
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          preserveAspectRatio="xMidYMid meet"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
-          onClick={() => setSelectedId(null)}
-        >
-          <defs>
-            <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(203,213,225,0.95)" />
-            </marker>
-            <marker id="arrowGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffd700" />
-            </marker>
-            <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.2" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <filter id="starGlow" x="-80%" y="-80%" width="260%" height="260%">
-              <feGaussianBlur stdDeviation="2.4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
+        <div className="sg-stage">
+          <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="xMidYMid meet" onClick={() => setSelectedId(null)}>
+            <defs>
+              <radialGradient id="sgGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#3b6fe0" stopOpacity="0.34" />
+                <stop offset="60%" stopColor="#3b6fe0" stopOpacity="0.07" />
+                <stop offset="100%" stopColor="#3b6fe0" stopOpacity="0" />
+              </radialGradient>
+              <filter id="sgBlur" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" /></filter>
+              <marker id="sgArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="context-stroke" strokeWidth="1.6" strokeLinecap="round" /></marker>
+            </defs>
 
-          {/* 배경 장식 별 */}
-          {[[60, 80], [700, 60], [90, 480], [680, 500], [380, 40], [40, 280], [720, 300]].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={1.2} fill="rgba(255,255,255,0.35)" />
-          ))}
+            <ellipse cx={CX} cy={CY} rx={R_MAX * AX * 1.1} ry={R_MAX * 1.1} fill="url(#sgGlow)" />
+            <g className="sg-dust">
+              {DUST.map(([x, y, r, o], i) => <circle key={i} cx={x} cy={y} r={r} style={{ '--o': 0.18 + o * 0.5, '--d': `${(o * 6).toFixed(2)}s` }} />)}
+            </g>
 
-          {/* 관계선 */}
-          {links.map((l, idx) => {
-            const ends = linkEnds(l);
-            if (!ends) return null;
-            const active = isLinkActive(l);
-            const stroke = l.mutual
-              ? (active ? '#ffd700' : 'rgba(255,215,0,0.08)')
-              : (active ? 'rgba(203,213,225,0.55)' : 'rgba(148,163,184,0.06)');
-            return (
-              <g key={idx}>
-                {l.mutual && active && (
-                  <line x1={ends.x1} y1={ends.y1} x2={ends.x2} y2={ends.y2} stroke="rgba(255,215,0,0.4)" strokeWidth={3} strokeLinecap="round" filter="url(#goldGlow)" pointerEvents="none" />
-                )}
-                <line
-                  x1={ends.x1} y1={ends.y1} x2={ends.x2} y2={ends.y2}
-                  stroke={stroke}
-                  strokeWidth={l.mutual ? 1.4 : 1.1}
-                  strokeLinecap="round"
-                  markerEnd={active && !l.mutual ? 'url(#arrowGray)' : undefined}
-                >
-                  <title>
-                    {l.mutual
-                      ? `💛 ${ends.s.realName} ↔ ${ends.t.realName} (서로 지목)`
-                      : `${ends.s.realName} → ${ends.t.realName} 지목`}
-                  </title>
-                </line>
-              </g>
-            );
-          })}
+            {/* 궤도: 받은 지목 수 */}
+            <g className="sg-rings">
+              {rings.map((k, i) => {
+                const r = R_MAX * (1 - 0.9 * (k / maxRec));
+                return <ellipse key={k} cx={CX} cy={CY} rx={r * AX} ry={r} pathLength="1" style={{ '--i': i }} />;
+              })}
+              <text x={CX + R_MAX * AX + 8} y={CY + 4} className="sg-ring-label">지목 0</text>
+            </g>
 
-          {/* 학생 별 + 실명 라벨 */}
-          {nodes.map(node => {
-            const size = starSize(node);
-            const { lx, ly, anchor } = labelPos(node);
-            const active = isNodeActive(node.id);
-            return (
-              <g
-                key={node.id}
-                opacity={active ? 1 : 0.18}
-                style={{ cursor: 'pointer' }}
-                onClick={(e) => { e.stopPropagation(); setSelectedId(prev => (prev === node.id ? null : node.id)); }}
-              >
-                <title>{`${node.realName} · 기분 ${node.mood} · 받은 지목 ${node.received}회`}</title>
-                <polygon
-                  points={starPoints(node.x, node.y, size, size / 2.4)}
-                  fill={moodColor(node.mood)}
-                  filter="url(#starGlow)"
-                  stroke={selectedId === node.id ? 'white' : 'none'}
-                  strokeWidth={selectedId === node.id ? 1.5 : 0}
-                />
-                <text
-                  x={lx} y={ly}
-                  textAnchor={anchor}
-                  dominantBaseline="middle"
-                  fill={genderLabelColor(node.gender)}
-                  fontSize="13.5"
-                  fontWeight="700"
-                  fontFamily="'Inter', sans-serif"
-                  style={{ paintOrder: 'stroke', stroke: 'rgba(15,23,42,0.85)', strokeWidth: 3 }}
-                >
-                  {node.realName}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+            {/* 관계선 */}
+            <g className="sg-links">
+              {shown.map((l, idx) => {
+                const ends = linkEnds(l);
+                if (!ends) return null;
+                const on = !focusId || touches(l, focusId);
+                const kind = l.mutual ? 'mutual' : focusId && l.source === focusId ? 'out' : focusId && l.target === focusId ? 'in' : 'one';
+                const dur = Math.max(1.6, ends.dist / 70);
+                return (
+                  <g key={`${l.source}>${l.target}`} className={`sg-link ${kind}${on ? '' : ' off'}`} style={{ '--i': idx, '--dur': `${dur.toFixed(2)}s`, '--dl': `${((idx * 0.37) % 3).toFixed(2)}s` }}>
+                    <title>{l.mutual ? `${ends.s.realName} ↔ ${ends.t.realName} (서로 지목)` : `${ends.s.realName} → ${ends.t.realName} 지목`}</title>
+                    <line className="base" pathLength="1" x1={ends.x1} y1={ends.y1} x2={ends.x2} y2={ends.y2} markerEnd={l.mutual ? undefined : 'url(#sgArrow)'} />
+                    <line className="flow" pathLength="1" x1={ends.x1} y1={ends.y1} x2={ends.x2} y2={ends.y2} />
+                    {l.mutual && <line className="flow back" pathLength="1" x1={ends.x2} y1={ends.y2} x2={ends.x1} y2={ends.y1} />}
+                  </g>
+                );
+              })}
+            </g>
+
+            {/* 별과 이름 */}
+            <g className="sg-stars">
+              {nodes.map((node, i) => {
+                const size = starSize(node);
+                const c = moodColor(node.mood);
+                const active = isNodeActive(node.id);
+                return (
+                  <g
+                    key={node.id}
+                    className={`sg-star${active ? '' : ' off'}${node.id === selectedId ? ' picked' : ''}${node.linked ? '' : ' alone'}`}
+                    style={{ '--c': c, '--in': `${(0.2 + node.far * 0.9).toFixed(2)}s`, '--tw': `${(2.6 + (i % 5) * 0.7).toFixed(1)}s`, '--td': `${((i * 0.53) % 3).toFixed(2)}s` }}
+                    onMouseEnter={() => setHoverId(node.id)}
+                    onMouseLeave={() => setHoverId(null)}
+                    onClick={(e) => { e.stopPropagation(); setSelectedId(prev => (prev === node.id ? null : node.id)); }}
+                  >
+                    <title>{`${node.realName} · 기분 ${node.mood} · 받은 지목 ${node.received}`}</title>
+                    <circle className="hit" cx={node.x} cy={node.y} r={size + 14} />
+                    <circle className="pulse" cx={node.x} cy={node.y} r={size + 6} />
+                    <circle className="halo" cx={node.x} cy={node.y} r={size * 2.1} filter="url(#sgBlur)" />
+                    <circle className="core" cx={node.x} cy={node.y} r={size} />
+                    <circle className="spark" cx={node.x - size * 0.28} cy={node.y - size * 0.28} r={Math.max(1, size * 0.28)} />
+                    <text x={node.x} y={node.y + size + 18} textAnchor="middle" fill={genderLabelColor(node.gender)}>{node.realName}</text>
+                  </g>
+                );
+              })}
+            </g>
+          </svg>
         </div>
       )}
     </div>
