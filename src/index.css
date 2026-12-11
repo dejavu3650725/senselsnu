@@ -1462,3 +1462,104 @@ b, strong { font-weight: 700; }
   .rp textarea { border: none !important; padding: 0 !important; resize: none; }
   .rp-table tr, .rp-nums { break-inside: avoid; }
 }
+
+
+/* 탭: 한 화면에 한 가지 일 */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 4px; overflow-x: auto; }
+.tabs button { position: relative; border: none; background: transparent; padding: 10px 16px 12px; font-family: inherit; font-size: 0.95rem; font-weight: 700; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--text-strong); }
+.tabs button.on { color: var(--text-strong); }
+.tabs button.on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--text-strong); }
+.fl-note { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; line-height: 1.6; color: var(--text-muted); }
+.fl-note svg { color: #2f9e5b; }
+.fl-note b { color: var(--text-strong); }
+
+
+/* 학급 분석: 숫자 띠와 흰 카드 */
+.an-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.an-stat { padding: 14px 16px; min-width: 0; border-left: 1px solid var(--border); }
+.an-stat:first-child { border-left: none; padding-left: 0; }
+.an-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.an-card-title { margin: 0; font-size: 1.05rem !important; font-weight: 800; color: var(--text-strong); display: flex; align-items: center; gap: 8px; }
+.an-card-title::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+
+/* 메뉴마다 달랐던 제목 크기를 하나로 */
+.rw-title, .gc-title, .sm-title { font-size: 1.5rem; letter-spacing: -0.035em; }
+.rw-title > svg, .gc-title > svg, .sm-title > svg { display: none; }
+.rw-notice { background: transparent; border: none; padding: 0; color: var(--text-muted); }
+.rw-notice b { color: var(--text-strong); }
+.rw-stat { border-radius: 8px; border-color: transparent !important; }
+.rw-stat.orange { color: #b3541a; background: #fbf3ea; } .rw-stat.yellow { color: #7a5a14; background: #fbf7ea; } .rw-stat.purple { color: #5b45b0; background: #f5f3fb; } .rw-stat.blue { color: #2b6cb0; background: #f0f5fd; }
+.rw-conf { background: #fff; border-color: var(--border); } .rw-conf.mutual { background: #fdf7f6; border-color: #f3c7c3; }
+.rw-chip { border-color: transparent !important; border-radius: 10px; }
+.rw-chip.yellow { background: #fbf7ea; } .rw-chip.purple { background: #f5f3fb; } .rw-chip.blue { background: #f0f5fd; }
+
+/* =====================================================================
+   우리 반 나무 (교실 TV): 밤 언덕에서 반 전체가 키우는 나무
+   - 멀리서도 읽히게 글자를 크게. 단계가 오르면 나무가 실제로 자란다.
+   - 이번 주 미션을 한 친구 수만큼 하늘에 별이 뜬다.
+   ===================================================================== */
+#root:has(.ct) { padding: 0; height: auto; min-height: 100vh; align-items: stretch; }
+#root:has(.ct) .portal-footer { display: none; }
+.ct { min-height: 100vh; width: 100%; display: flex; flex-direction: column; padding: clamp(18px, 2.4vw, 36px) clamp(20px, 3vw, 48px) 14px; color: #e8eefc; background-color: #0b1224;
+  background-image: radial-gradient(ellipse at 28% 46%, rgba(59, 111, 224, 0.22), transparent 58%); }
+.ct-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.ct-title { font-size: clamp(1.6rem, 2.6vw, 2.6rem); font-weight: 800; letter-spacing: -0.04em; color: #fff; }
+.ct-head-right { display: flex; align-items: center; gap: 14px; color: #94a3b8; font-size: clamp(0.95rem, 1.2vw, 1.2rem); }
+.ct-head-right button { border: 1px solid rgba(226, 232, 240, 0.25); background: transparent; color: #e8eefc; border-radius: 999px; padding: 7px 16px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.ct-empty { margin: auto; text-align: center; color: #b6c2d9; font-size: 1.3rem; line-height: 1.7; }
+.ct-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 56px); align-items: stretch; margin-top: 10px; min-height: 0; }
+.ct-scene { position: relative; min-height: 420px; }
+.ct-scene .tree-scene { position: absolute; inset: 0; -webkit-mask-image: none; mask-image: none; overflow: visible; }
+.ct-scene .tree-scene svg { overflow: visible; }
+.ts-tree { transition: transform 1.6s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.ts-side { transform-box: view-box; }
+.ct-side { display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 1.6vw, 22px); min-width: 0; }
+.ct-stage-name { font-size: clamp(2.6rem, 5.4vw, 5.4rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: #fff; }
+.ct-steps { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 12px; padding: 0; }
+.ct-steps li { font-size: clamp(0.8rem, 1vw, 1rem); font-weight: 700; padding: 5px 12px; border-radius: 999px; color: #7f8ea8; border: 1px solid rgba(226, 232, 240, 0.16); }
+.ct-steps li.done { color: #86efac; border-color: rgba(134, 239, 172, 0.35); }
+.ct-steps li.now { color: #0b1224; background: #ffd166; border-color: #ffd166; }
+.ct-bar { height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.ct-bar span { display: block; height: 100%; border-radius: 999px; background: #ffd166; transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.ct-next { margin-top: 8px; font-size: clamp(1rem, 1.3vw, 1.3rem); color: #b6c2d9; }
+.ct-next b { color: #ffd166; font-size: 1.3em; }
+.ct-nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.14); }
+.ct-nums div { padding: 12px 14px 0 0; display: flex; flex-direction: column; }
+.ct-nums div + div { padding-left: 14px; border-left: 1px solid rgba(226, 232, 240, 0.14); }
+.ct-nums b { font-size: clamp(1.8rem, 3vw, 3rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; color: #fff; }
+.ct-nums i { font-style: normal; font-size: 0.5em; color: #7f8ea8; }
+.ct-nums span { font-size: clamp(0.85rem, 1vw, 1.05rem); color: #94a3b8; }
+.ct-skills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+.ct-skills span { font-size: clamp(0.8rem, 1vw, 1rem); font-weight: 700; color: #86efac; background: rgba(134, 239, 172, 0.1); border-radius: 999px; padding: 5px 12px; }
+.ct-card { border-radius: 22px; padding: clamp(16px, 1.8vw, 26px); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(226, 232, 240, 0.12); }
+.ct-card.gold { background: rgba(255, 209, 102, 0.1); border-color: rgba(255, 209, 102, 0.35); }
+.ct-card-tag { font-size: clamp(0.85rem, 1vw, 1.05rem); font-weight: 800; color: #9cc3ff; margin-bottom: 6px; }
+.ct-card.gold .ct-card-tag { color: #ffd166; }
+.ct-card-tag i { font-style: normal; font-weight: 500; color: #94a3b8; }
+.ct-card-big { font-size: clamp(1.3rem, 2.3vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; color: #fff; }
+.ct-card p { margin: 8px 0 0; font-size: clamp(0.95rem, 1.2vw, 1.2rem); line-height: 1.55; color: #cbd5e1; }
+.ct-card p.dim { color: #94a3b8; margin-top: 4px; }
+.ct-foot { margin-top: 12px; text-align: center; color: #5d6c88; font-size: 0.82rem; }
+@media (max-width: 900px) { .ct-body { grid-template-columns: 1fr; } .ct-scene { min-height: 300px; } }
+@media print { .ct { background: #fff !important; } }
+.ct { height: 100vh; min-height: 560px; overflow: hidden; }
+.ct-side { position: relative; z-index: 1; gap: clamp(8px, 1.6vh, 20px); }
+.ct-card { background: rgba(17, 26, 48, 0.86); padding: clamp(12px, 2vh, 24px) clamp(16px, 1.8vw, 26px); }
+.ct-card.gold { background: rgba(54, 44, 22, 0.9); }
+.ct-stage-name { font-size: clamp(2.2rem, 8.5vh, 5.4rem); }
+.ct-steps { margin: clamp(8px, 1.6vh, 16px) 0 clamp(6px, 1.2vh, 12px); }
+.ct-nums { margin-top: clamp(8px, 1.6vh, 16px); }
+.ct-nums b { font-size: clamp(1.5rem, 4.6vh, 3rem); }
+.ct-card-big { font-size: clamp(1.15rem, 3.4vh, 2.2rem); }
+.ct-card p { font-size: clamp(0.88rem, 1.9vh, 1.2rem); margin-top: 5px; }
+.ct-skills { margin-top: clamp(6px, 1.2vh, 14px); }
+@media (max-width: 900px) { .ct { height: auto; overflow: visible; } }
+.ct-foot { position: relative; z-index: 2; }
+
+/* 학급 고르기: 학급 한 장 한 장도 작은 밤하늘 */
+.class-tile { border-radius: 18px; }
+.class-tile-band, .class-tile.tone-1 .class-tile-band, .class-tile.tone-2 .class-tile-band, .class-tile.tone-3 .class-tile-band { background: #16233f !important; background-image: radial-gradient(1.4px 1.4px at 78% 30%, rgba(255,255,255,0.8) 50%, transparent 52%), radial-gradient(1px 1px at 64% 68%, rgba(156,195,255,0.8) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 90% 62%, rgba(255,209,102,0.9) 50%, transparent 52%) !important; }
+.class-tile-name { color: #fff; font-size: 1.15rem; letter-spacing: -0.03em; }
+.class-tile-mark, .class-tile.tone-1 .class-tile-mark, .class-tile.tone-2 .class-tile-mark, .class-tile.tone-3 .class-tile-mark { background: #ffd166; color: #0b1224; }
+.class-tile-watermark { display: none; }

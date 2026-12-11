@@ -97,7 +97,7 @@ const CounselLog = ({ studentsData = [], teacherProfile, classLabel }) => {
         </div>
         <button className="btn btn-secondary" style={{ marginLeft: 'auto' }} disabled={busy || !results.length} onClick={downloadAll}><FileDown size={16} /> {busy ? '만드는 중…' : `기록 있는 학생 전체 (.docx, ${withRecords.length}명)`}</button>
       </div>
-      <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '12px', padding: '10px 14px', fontSize: '0.84rem', color: '#6b4e12', lineHeight: 1.55 }}>
+      <div className="fl-note">
         <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
         <span>담임의 상담·조치 기록과 학급 운영 기록용 초안입니다. 생활기록부 개인 서술은 만들지 않으며(AI 작성 금지 지침), 학생이 보고한 신호는 사실로 단정하지 않는 문장으로 적혀 있습니다. 이 화면은 교사만 봅니다.</span>
       </div>

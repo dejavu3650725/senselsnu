@@ -17,11 +17,11 @@ const Name = ({ s, size = '0.95rem' }) => (
   </span>
 );
 
+// eslint-disable-next-line no-unused-vars
 const Card = ({ title, icon, color, border, bg, children, right }) => (
-  <div style={{ background: bg, border: `1px solid ${border}`, borderRadius: '18px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', minWidth: 0 }}>
+  <div className="an-card" style={{ '--c': color }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-      <span style={{ color }}>{icon}</span>
-      <h3 style={{ margin: 0, fontSize: '1.05rem', color, fontWeight: 700 }}>{title}</h3>
+      <h3 className="an-card-title">{title}</h3>
       {right && <span style={{ marginLeft: 'auto' }}>{right}</span>}
     </div>
     {children}
@@ -29,7 +29,7 @@ const Card = ({ title, icon, color, border, bg, children, right }) => (
 );
 
 const Stat = ({ label, value, sub, color = 'var(--primary-color)' }) => (
-  <div style={{ background: 'white', border: '1px solid #e6eaf1', borderRadius: '14px', padding: '14px 16px', minWidth: 0 }}>
+  <div className="an-stat">
     <div style={{ fontSize: '0.78rem', color: '#5b6678' }}>{label}</div>
     <div style={{ fontSize: '1.7rem', fontWeight: 800, color, lineHeight: 1.2, marginTop: '2px' }}>{value}</div>
     {sub && <div style={{ fontSize: '0.75rem', color: '#94a0b3', marginTop: '2px', wordBreak: 'keep-all' }}>{sub}</div>}
@@ -113,7 +113,7 @@ const ClassAnalysis = ({ studentsData = [] }) => {
       </div>
 
       {/* 핵심 지표 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
+      <div className="an-stats">
         <Stat label="참여 학생" value={`${a.n}명`} sub={`대화 기록 있음 ${a.active}명`} />
         <Stat label="긍정 지목" value={`${a.links}건`} sub={`지목 밀도 ${(a.density * 100).toFixed(0)}% · ${densityNote}`} color="#2f9e5b" />
         <Stat label="서로 지목한 쌍" value={`${a.mutualPairs.length}쌍`} sub={`상호성 ${(a.reciprocity * 100).toFixed(0)}% · ${recipNote}`} color="#c58a12" />

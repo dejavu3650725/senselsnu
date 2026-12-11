@@ -22,7 +22,10 @@ const FRUIT = [[150, 250], [232, 226], [118, 300], [262, 286], [190, 206], [206,
 
 const FLY = [[60, 380, 0], [300, 330, 1.4], [120, 430, 2.6], [340, 250, 0.7], [30, 300, 3.3]];
 
-const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nickname = '', hopKey = 0, sendKey = 0, solo = false }) => {
+const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nickname = '', hopKey = 0, sendKey = 0, solo = false, stage = 2 }) => {
+  // 우리 반 나무(TV)에서는 단계에 따라 자란다: 0 새싹, 1 어린 나무, 2 푸른 나무, 3 열매 나무, 4 숲
+  const size = [0.3, 0.62, 1, 1, 1][stage] ?? 1;
+  const fruits = stage >= 3 ? FRUIT.length : growth;
   const lit = Math.min(SKY.length, stars);
   const last = lit > 0 ? SKY[lit - 1] : null;
   return (
@@ -56,15 +59,22 @@ const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nic
         )}
 
         {/* 언덕 */}
-        <path d="M -400 452 Q 60 380 200 420 T 420 400 L 900 440 L 900 540 L -400 540 Z" fill="#0e1b33" />
-        <path d="M -400 470 Q 120 400 260 440 T 420 430 L 900 440 L 900 540 L -400 540 Z" fill="#12233f" />
-        <path d="M -400 492 Q 150 440 300 470 T 420 462 L 900 440 L 900 540 L -400 540 Z" fill="#17304f" />
+        <path d="M -400 452 Q 60 380 200 420 T 420 400 L 2600 440 L 2600 540 L -400 540 Z" fill="#0e1b33" />
+        <path d="M -400 470 Q 120 400 260 440 T 420 430 L 2600 440 L 2600 540 L -400 540 Z" fill="#12233f" />
+        <path d="M -400 492 Q 150 440 300 470 T 420 462 L 2600 440 L 2600 540 L -400 540 Z" fill="#17304f" />
 
         {[40, 96, 268, 372, -60, -160].map((x, i) => <path key={i} className="ts-grass" d={`M ${x} ${486 - (i % 3) * 6} q 3 -14 6 0 q 3 -18 7 0 q 3 -12 6 0`} style={{ '--i': i }} />)}
         {FLY.map(([x, y, d], i) => <circle key={i} className="ts-fly" cx={x} cy={y} r="2.4" style={{ '--d': `${d}s` }} />)}
 
+        {stage >= 4 && [[58, 0.5], [326, 0.4]].map(([x, k], i) => (
+          <g key={i} className="ts-side" style={{ transform: `translate(${x}px, ${i ? 452 : 476}px) scale(${k})`, '--i': i }}>
+            <path d="M -10 0 C -8 -30 -8 -50 -12 -70 L 12 -70 C 8 -50 8 -30 10 0 Z" fill="#8f6a49" />
+            <circle cx="-34" cy="-120" r="44" fill="#2a8a50" /><circle cx="34" cy="-120" r="44" fill="#2a8a50" /><circle cx="0" cy="-164" r="54" fill="#3aa565" /><circle cx="0" cy="-108" r="52" fill="#349a5c" />
+          </g>
+        ))}
+
         {/* 나무 */}
-        <g className="ts-tree">
+        <g className="ts-tree" style={{ transform: `scale(${size})`, transformOrigin: '190px 468px', transformBox: 'view-box' }}>
           <g key={hopKey} className="ts-hop">
             <ellipse cx="190" cy="468" rx="62" ry="9" fill="#0b1830" opacity="0.6" />
             <path d="M 176 468 C 180 430 178 400 172 372 L 208 372 C 202 400 200 430 206 468 Z" fill="#a47a55" />
@@ -76,8 +86,11 @@ const TreeScene = ({ state = 'idle', growth = 0, stars = 0, avatar = '🙂', nic
               <circle cx="190" cy="312" r="74" fill="#3fae6a" />
               <circle cx="150" cy="222" r="18" fill="#6fd195" opacity="0.7" />
               <circle cx="238" cy="262" r="12" fill="#6fd195" opacity="0.5" />
-              {FRUIT.slice(0, Math.min(FRUIT.length, growth)).map(([x, y], i) => (
+              {FRUIT.slice(0, Math.min(FRUIT.length, fruits)).map(([x, y], i) => (
                 <g key={i} className="ts-fruit" style={{ '--i': i }}><circle cx={x} cy={y} r="9" fill="#ffd166" /><circle cx={x - 3} cy={y - 3} r="2.6" fill="#fff3c9" /></g>
+              ))}
+              {stage >= 4 && [[128, 252], [252, 246], [190, 196], [166, 336], [228, 330]].map(([x, y], i) => (
+                <g key={`b${i}`} className="ts-fruit" style={{ '--i': i + 8 }}>{[0, 72, 144, 216, 288].map(a => <circle key={a} cx={x + Math.cos(a * Math.PI / 180) * 6} cy={y + Math.sin(a * Math.PI / 180) * 6} r="5" fill="#ffb3d6" />)}<circle cx={x} cy={y} r="3.4" fill="#ffe29a" /></g>
               ))}
               {/* 얼굴 */}
               <g className="ts-face">

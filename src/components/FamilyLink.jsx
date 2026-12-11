@@ -21,6 +21,7 @@ const FamilyLink = ({ studentsData = [], teacherProfile, classCode, classLabel, 
   const className = classLabel || teacherProfile?.className || '';
   const { results } = useMemo(() => assessClass(studentsData), [studentsData]);
   const [selectedId, setSelectedId] = useState('');
+  const [tab, setTab] = useState('week'); // 한 화면에 한 가지 일만 보이게
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState('');
   // ---- 이번 주 미션 · 가정 회신 · 월간 리포트 ----
@@ -98,13 +99,20 @@ const FamilyLink = ({ studentsData = [], teacherProfile, classCode, classLabel, 
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', background: '#f1f8f4', border: '1px solid #d7ebde', borderRadius: '12px', padding: '10px 14px', fontSize: '0.85rem', color: '#1f6b43', lineHeight: 1.55 }}>
+      <div className="fl-note">
         <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-        <span>가정으로 나가는 문서에는 학생의 기분·지목·갈등 신호·대화 내용이 <b>절대 포함되지 않습니다</b>. 학부모에게 전하는 것은 "이 시기 학교에서 배우는 것"과 "집에서 함께 나눌 대화"뿐입니다. 개별 상담이 필요한 사안은 학교 절차(담임 상담·Wee클래스·보호자 면담)로 진행하세요.</span>
+        <span><b>가정으로 나가는 문서에는 학생의 기분·지목·갈등 신호·대화 내용이 들어가지 않습니다.</b> 전하는 것은 "학교에서 배우는 것"과 "집에서 나눌 대화"뿐입니다. 개별 상담이 필요한 일은 학교 절차(담임 상담·Wee클래스·보호자 면담)로 진행하세요.</span>
       </div>
       <CurriculumEvidence activity="familyLink" teacherProfile={teacherProfile} />
 
+      <div className="tabs" role="tablist">
+        {[['week', '이번 주'], ['consult', '상담 준비'], ['letter', '가정통신문'], ['notice', '수업 알림'], ['card', '대화 카드']].map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+        ))}
+      </div>
+
       {/* 0. 이번 주 미션 · 가정 회신 · 월간 리포트 */}
+      {tab === 'week' && (
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
         <div style={{ background: 'white', border: '1px solid #e6eaf1', borderRadius: '16px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800, color: '#0b1224' }}><Target size={18} color="#a8710f" /> 이번 주 친절 미션 <span style={{ fontSize: '0.75rem', color: '#94a0b3', fontWeight: 500 }}>{thisWeek}</span></div>
@@ -136,13 +144,15 @@ const FamilyLink = ({ studentsData = [], teacherProfile, classCode, classLabel, 
           </div>
         </div>
       </section>
+      )}
 
       {/* 0. 학부모 상담 준비 카드 (교사 열람용) */}
-      <ConsultPrep studentsData={studentsData} gradeLabel={gradeLabel} className={className} />
+      {tab === 'consult' && <ConsultPrep studentsData={studentsData} gradeLabel={gradeLabel} className={className} />}
 
       {/* 1. 가정통신문 */}
+      {tab === 'letter' && (
       <section>
-        <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: '#0b1224' }}>1. 가정통신문 (학급 전체 배부)</h3>
+        <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: '#0b1224' }}>가정통신문 (학급 전체 배부)</h3>
         <p style={{ margin: '0 0 12px', color: '#5b6678', fontSize: '0.88rem', lineHeight: 1.55 }}>
           학기 초에는 <b>소개편</b>을, 영역 수업이 시작될 때는 해당 <b>영역편</b>을 배부하면 학부모가 "학교에서 지금 무엇을 가르치는지"를 알고 같은 말로 아이와 대화할 수 있습니다.
           {gradeLabel.startsWith('고') ? ' 고등학교는 서울시교육청 예시문 원문 구조를 그대로 씁니다.' : ' 초·중은 학년 자료의 학습 주제·목표로 자동 구성되며, 학교 양식에 맞게 다듬어 쓰세요.'}
@@ -161,10 +171,12 @@ const FamilyLink = ({ studentsData = [], teacherProfile, classCode, classLabel, 
           })}
         </div>
       </section>
+      )}
 
       {/* 2. 이번 주 수업 연계 알림 (3줄) */}
+      {tab === 'notice' && (
       <section>
-        <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: '#0b1224' }}>2. 이번 주 수업 연계 알림 (알림장·문자용 3줄)</h3>
+        <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: '#0b1224' }}>이번 주 수업 연계 알림 (알림장·문자용 3줄)</h3>
         <p style={{ margin: '0 0 12px', color: '#5b6678', fontSize: '0.88rem', lineHeight: 1.55 }}>
           이번 주에 한 사회정서 수업(또는 도덕 수업)을 고르면, 학부모가 저녁에 아이에게 건넬 질문 한 줄이 들어간 짧은 알림을 만듭니다. 초·중·고 모두 같은 방식입니다.
         </p>
@@ -193,10 +205,12 @@ const FamilyLink = ({ studentsData = [], teacherProfile, classCode, classLabel, 
           </div>
         </div>
       </section>
+      )}
 
       {/* 3. 학생별 학부모 대화 카드 */}
+      {tab === 'card' && (
       <section>
-        <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: '#0b1224' }}>3. 학생별 학부모 대화 카드 (개별 전달)</h3>
+        <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: '#0b1224' }}>학생별 학부모 대화 카드 (개별 전달)</h3>
         <p style={{ margin: '0 0 12px', color: '#5b6678', fontSize: '0.88rem', lineHeight: 1.55 }}>
           학생을 고르면 그 학생의 <b>초점 영역</b>에 맞는 가정 대화 팁만 담긴 짧은 안내문을 만듭니다. 학생의 상태나 신호는 쓰지 않으며, 문구를 고쳐서 알림장·문자·상담 자료로 쓰세요.
         </p>
@@ -236,6 +250,7 @@ const FamilyLink = ({ studentsData = [], teacherProfile, classCode, classLabel, 
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 };
