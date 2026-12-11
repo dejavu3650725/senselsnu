@@ -8,11 +8,6 @@ const TIER_STYLE = {
   watch: { label: '관심', color: '#b7791f', bg: '#fffff0', border: '#f6e05e' },
 };
 
-const SIGNAL_ICON = {
-  alert: '🚨', alertHistory: '🕓', mood: '🔴', mutualConflict: '⚡', conflict: '⚡',
-  conflictTarget: '💬', lonely: '💧', isolated: '🏝', lowReceived: '·', repeatedComplaint: '🔁',
-};
-
 /**
  * 개입 및 처방 위젯 (대시보드 우측)
  * - 기분 '힘듦'뿐 아니라 위기 알림·갈등·외로움·고립 신호를 종합해 우선순위로 정렬
@@ -25,7 +20,7 @@ const InterventionTable = ({ studentsData = [], onOpenPrescription }) => {
   return (
     <div data-tour="intervention" className="glass-card widget intervention-widget" style={{ padding: '20px', gap: '10px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-        <div className="widget-title">개입 및 처방 (실시간)</div>
+        <div className="widget-title">개입 및 처방 <span className="live-dot" title="실시간" /></div>
         {atRisk.length > 0 && (
           <div style={{ display: 'flex', gap: '4px', fontSize: '0.72rem', fontWeight: 'bold' }}>
             {['urgent', 'high', 'watch'].filter(t => counts[t]).map(t => (
@@ -43,14 +38,14 @@ const InterventionTable = ({ studentsData = [], onOpenPrescription }) => {
       <div className="intervention-list">
         {atRisk.length === 0 ? (
           <div style={{ padding: '24px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            현재 관심이 필요한 학생이 없습니다. 🟢
+            지금은 따로 살필 학생이 없습니다.
           </div>
         ) : (
           atRisk.map(r => {
             const t = TIER_STYLE[r.tier];
             const s = r.student;
             return (
-              <div key={r.id} style={{ background: t.bg, border: `1px solid ${t.border}`, borderRadius: '12px', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div key={r.id} className="iv-row" style={{ '--c': t.color }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                   <span style={{ fontSize: '1.2rem', lineHeight: 1 }}>{s.avatar || '👤'}</span>
                   <span style={{ fontWeight: 700, color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
@@ -61,12 +56,12 @@ const InterventionTable = ({ studentsData = [], onOpenPrescription }) => {
                       {s.nickname}
                     </span>
                   )}
-                  <span style={{ marginLeft: 'auto', fontSize: '0.72rem', fontWeight: 'bold', color: t.color, whiteSpace: 'nowrap' }}>{t.label}</span>
+                  <span className="iv-tier">{t.label}</span>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                   {r.signals.map((sg, i) => (
-                    <span key={i} title={sg.detail} style={{ fontSize: '0.72rem', background: 'rgba(255,255,255,0.8)', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '8px', padding: '2px 7px', color: '#4a5568', whiteSpace: 'nowrap' }}>
-                      {SIGNAL_ICON[sg.type] || '•'} {sg.label}
+                    <span key={i} title={sg.detail} className="iv-sig">
+                      {sg.label}
                     </span>
                   ))}
                 </div>

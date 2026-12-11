@@ -46,48 +46,31 @@ const EmotionalSignal = ({ studentsData = [] }) => {
     }
   }
 
+  const label = currentStatus.startsWith('빨강') ? '개입 필요' : currentStatus.startsWith('노랑') ? '주의' : currentStatus.startsWith('초록') ? '안정' : '자료 없음';
+  const rows = [
+    { k: 'good', name: '건강', n: goodCount, p: goodPercent },
+    { k: 'mid', name: '보통', n: normalCount, p: normalPercent },
+    { k: 'low', name: '지원 필요', n: badCount, p: badPercent },
+  ];
+
   return (
-    <div className="glass-card widget signal-widget">
-      <div className="widget-title">학급 감정 신호등</div>
-      
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
-        {/* Traffic Light */}
-        <div style={{ background: '#2d3748', padding: '12px', borderRadius: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#48bb78', opacity: currentStatus.includes('초록') ? 1 : 0.3, boxShadow: currentStatus.includes('초록') ? '0 0 15px #48bb78' : 'none' }}></div>
-          <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#ecc94b', opacity: currentStatus.includes('노랑') ? 1 : 0.3, boxShadow: currentStatus.includes('노랑') ? '0 0 15px #ecc94b' : 'none' }}></div>
-          <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#e53e3e', opacity: currentStatus.includes('빨강') ? 1 : 0.3, boxShadow: currentStatus.includes('빨강') ? '0 0 15px #e53e3e' : 'none' }}></div>
-        </div>
-
-        {/* Legend */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-            현재 상태: <strong style={{ color: statusColor }}>{currentStatus}</strong> ({total}명 참여)
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-faint)', marginTop: '3px', lineHeight: 1.45 }}>
-              {currentStatus.startsWith('빨강') ? `지원 필요 학생이 30% 이상(${badCount}명)이라 빨강` : currentStatus.startsWith('노랑') ? (badCount > 0 ? `지원 필요 학생이 ${badCount}명 있어서 노랑 — 한 명이라도 있으면 초록이 되지 않아요` : `보통이 절반 이상이라 노랑`) : '지원 필요 0명, 보통 절반 미만이라 초록'}
-            </div>
+    <div className="glass-card widget signal-widget mood">
+      <div className="mood-head">
+        <div className="widget-title">학급 기분</div>
+        <span className="mood-state" style={{ '--c': statusColor }}><i />{label}</span>
+      </div>
+      <div className="mood-bar" aria-hidden="true">
+        {rows.map(r => r.n > 0 && <span key={r.k} className={r.k} style={{ flexGrow: r.n }} />)}
+      </div>
+      <div className="mood-nums">
+        {rows.map(r => (
+          <div key={r.k} className={r.k}>
+            <b>{r.n}</b><span>{r.name}</span><em>{r.p}%</em>
           </div>
-          
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
-            <span>건강 ({goodCount}명)</span>
-            <div style={{ width: '60%', height: 8, background: '#e2e8f0', borderRadius: 4 }}>
-              <div style={{ width: `${goodPercent}%`, height: '100%', background: '#48bb78', borderRadius: 4, transition: 'width 0.5s' }}></div>
-            </div>
-          </div>
-          
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
-            <span>보통 ({normalCount}명)</span>
-            <div style={{ width: '60%', height: 8, background: '#e2e8f0', borderRadius: 4 }}>
-              <div style={{ width: `${normalPercent}%`, height: '100%', background: '#ecc94b', borderRadius: 4, transition: 'width 0.5s' }}></div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
-            <span>지원 필요 ({badCount}명)</span>
-            <div style={{ width: '60%', height: 8, background: '#e2e8f0', borderRadius: 4 }}>
-              <div style={{ width: `${badPercent}%`, height: '100%', background: '#e53e3e', borderRadius: 4, transition: 'width 0.5s' }}></div>
-            </div>
-          </div>
-        </div>
+        ))}
+      </div>
+      <div className="mood-why">
+        {total}명 참여. {currentStatus.startsWith('빨강') ? `지원 필요 학생이 30% 이상(${badCount}명)이라 빨강` : currentStatus.startsWith('노랑') ? (badCount > 0 ? `지원 필요 학생이 ${badCount}명 있어서 노랑 — 한 명이라도 있으면 초록이 되지 않아요` : `보통이 절반 이상이라 노랑`) : '지원 필요 0명, 보통 절반 미만이라 초록'}
       </div>
     </div>
   );
