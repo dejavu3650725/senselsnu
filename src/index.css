@@ -847,3 +847,61 @@ body:has(.night) { background: #0f172a; background-image: none; }
 @media (prefers-reduced-motion: reduce) {
   .star-tree .link, .star-tree .star, .star-tree .core, .star-tree .dust, .night-hero, .night-doors, .night-notes { animation: none; }
 }
+
+/* =====================================================================
+   앱 전체 공통 모양: 첫 화면의 밤하늘과 한 벌로 맞춘다
+   - 모양만 바꾼다. 색 이름(--primary-color 등)과 class 이름은 그대로라 각 화면의 코드는 손대지 않는다.
+   - 번지는 그림자, 색이 흐르는 단추, 반투명 유리 효과를 걷어 내고 가는 선과 평평한 면으로 정리한다.
+   ===================================================================== */
+:root {
+  --bg-color: #f3f5fa;
+  --bg-gradient: none;
+  --primary-gradient: linear-gradient(#3b6fe0, #3b6fe0);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.10);
+  --night: #0f172a;
+}
+.app-container { box-shadow: 0 0 0 1px var(--border), var(--shadow-md); }
+
+/* 위쪽 띠: 관계망 화면과 같은 밤하늘, 작은 별 몇 개 */
+.topbar {
+  background-color: var(--night);
+  background-image:
+    radial-gradient(1.2px 1.2px at 22% 30%, rgba(255, 255, 255, 0.75) 50%, transparent 52%),
+    radial-gradient(1px 1px at 31% 72%, rgba(156, 195, 255, 0.8) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 44% 42%, rgba(255, 209, 102, 0.85) 50%, transparent 52%),
+    radial-gradient(1px 1px at 58% 24%, rgba(255, 255, 255, 0.6) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 67% 66%, rgba(156, 195, 255, 0.7) 50%, transparent 52%),
+    radial-gradient(1px 1px at 76% 36%, rgba(255, 255, 255, 0.55) 50%, transparent 52%);
+}
+.topbar-brand-mark { background: var(--primary-color); }
+.topbar-chip { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); }
+.topbar-chip:hover, .topbar-iconbtn:hover { background: rgba(255, 255, 255, 0.16); }
+.topbar-iconbtn { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); }
+
+/* 카드와 단추 */
+.glass-panel { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--shadow-sm); }
+.glass-card { box-shadow: none; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.btn-primary { box-shadow: none; }
+.btn-primary:not(:disabled):hover { box-shadow: none; filter: none; background: var(--primary-hover); }
+.role-btn { box-shadow: none; }
+.welcome-avatar { background: var(--night); }
+.quickstart { background: #f4f6fd; }
+.qs-pill { background: #f4f6fd; }
+
+/* 메뉴 */
+.nav-item.active { background: #eef2ff; }
+.nav-section { letter-spacing: 0.02em; text-transform: none; font-size: 0.74rem; }
+
+/* 학생 대화 */
+.chat-shell { box-shadow: 0 0 0 1px var(--border), var(--shadow-md); }
+.chat-head { background: #fff; }
+.chat-bot-avatar { background: #e3f6e8; box-shadow: none; }
+.chat-log, .chat-quick { background: #f6f8fb; }
+.chat-row.user .chat-bubble { background: var(--primary-color); }
+.chat-bubble { box-shadow: none; }
+.chat-send { box-shadow: none; }
+.chat-send:not(:disabled):hover { background: var(--primary-hover); }
