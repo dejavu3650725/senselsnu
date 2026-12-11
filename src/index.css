@@ -987,3 +987,82 @@ body:has(.night) { background: #0f172a; background-image: none; }
   .app-container:has(.sidebar) .dashboard-content { padding: 16px; border-radius: 16px 0 0 0; }
   .sidebar .welcome-badge { background: transparent; }
 }
+
+
+/* =====================================================================
+   학생이 처음 만나는 두 화면: 인사와 캐릭터 만들기
+   - 첫 화면과 같은 밤하늘 위에 놓는다. 화면이 낮아도 끝까지 내려 볼 수 있다.
+   ===================================================================== */
+.sheet-back { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: flex-start; padding: clamp(12px, 4vh, 40px) 16px; overflow-y: auto; background-color: #0f172a;
+  background-image: radial-gradient(1.4px 1.4px at 12% 18%, rgba(255,255,255,0.8) 50%, transparent 52%), radial-gradient(1px 1px at 28% 64%, rgba(156,195,255,0.8) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 46% 12%, rgba(255,209,102,0.9) 50%, transparent 52%), radial-gradient(1px 1px at 63% 78%, rgba(255,255,255,0.6) 50%, transparent 52%), radial-gradient(1.3px 1.3px at 81% 30%, rgba(156,195,255,0.75) 50%, transparent 52%), radial-gradient(1px 1px at 92% 70%, rgba(255,255,255,0.55) 50%, transparent 52%), radial-gradient(ellipse at 50% 40%, rgba(59,111,224,0.22), transparent 60%); }
+.sheet-back > * { margin: auto 0; }
+.sheet { width: 100%; max-width: 760px; background: #fff; border-radius: 22px; padding: 28px 30px 26px; text-align: left; }
+.sheet-title { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong); }
+.sheet-sub { margin: 6px 0 20px; color: var(--text-muted); font-size: 0.95rem; }
+.sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.sheet input { background: #f8fafc; }
+.sheet input:focus { border-color: var(--primary-color) !important; background: #fff; }
+.sheet-go { width: 100%; margin-top: 18px; padding: 15px; border: none; border-radius: 14px; background: var(--success-strong, #2f9e5b); color: #fff; font-family: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+.sheet-go:hover { filter: brightness(0.95); }
+.sheet-go:disabled { background: #a0aec0; cursor: not-allowed; }
+.hello { width: 100%; max-width: 560px; color: #e8eefc; }
+.hello-title { margin: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; color: #fff; }
+.hello-sub { margin: 12px 0 26px; font-size: 1.08rem; color: #b6c2d9; }
+.hello-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(226,232,240,0.14); }
+.hello-list li { display: flex; gap: 16px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid rgba(226,232,240,0.14); }
+.hello-num { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #ffd166; color: #0f172a; font-weight: 800; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.hello-list b { display: block; font-size: 1.05rem; color: #fff; margin-bottom: 3px; }
+.hello-list span { font-size: 0.93rem; line-height: 1.55; color: #b6c2d9; }
+.hello .hello-num { color: #0f172a; font-size: 0.9rem; }
+.hello .sheet-go { margin-top: 24px; }
+@media (max-width: 700px) { .sheet-cols { grid-template-columns: 1fr; } .sheet { padding: 22px 18px; } }
+
+
+/* 다른 메뉴에서는 긴급 알림을 한 줄로 접고, 학급 머리글은 대시보드에서만 보인다 */
+.alert-who, .alert-toggle { display: none; }
+.alert-box.is-compact { margin-bottom: 16px; border-radius: 12px; }
+.alert-box.is-compact > div:first-child { border-bottom: none; padding: 9px 14px; flex-wrap: nowrap !important; }
+.alert-box.is-compact > div:nth-child(2), .alert-box.is-compact .alert-note, .alert-box.is-compact .alert-say { display: none; }
+.alert-box.is-compact .alert-who { display: inline; font-weight: 600; font-size: 0.88rem; color: #7a271a; }
+.alert-box .alert-toggle { display: inline-flex; margin-left: auto; padding: 5px 12px; border-radius: 8px; border: 1px solid #f1b5b5; background: #fff; color: #b42318; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.alert-box > div:first-child > button:not(.alert-toggle) { border-color: #f1b5b5 !important; border-radius: 8px !important; }
+.header-row.is-sub { display: none !important; }
+
+/* 학생 대화 화면: 밤하늘 아래 흰 종이 한 장 */
+#root:has(.chat-shell) { padding: 0; }
+.app-container:has(.chat-shell) { max-width: none; border-radius: 0; box-shadow: none; background: #0f172a !important;
+  background-image: radial-gradient(1.4px 1.4px at 8% 22%, rgba(255,255,255,0.8) 50%, transparent 52%), radial-gradient(1px 1px at 16% 70%, rgba(156,195,255,0.8) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 88% 16%, rgba(255,209,102,0.9) 50%, transparent 52%), radial-gradient(1px 1px at 93% 62%, rgba(255,255,255,0.6) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 80% 84%, rgba(156,195,255,0.7) 50%, transparent 52%), radial-gradient(ellipse at 50% 30%, rgba(59,111,224,0.2), transparent 62%) !important; }
+.app-container:has(.chat-shell) > .topbar { background: transparent !important; border-bottom: none !important; backdrop-filter: none !important; border-radius: 0; color: #fff !important; }
+.app-container:has(.chat-shell) > .topbar .topbar-title span { color: #fff !important; }
+.app-container:has(.chat-shell) > .topbar .topbar-title > button { color: #b6c2d9 !important; }
+.app-container:has(.chat-shell) .chat-shell { box-shadow: none; border: none; }
+#root:has(.chat-shell) .portal-footer { background: #0f172a; border-top: 1px solid rgba(226,232,240,0.1); }
+#root:has(.chat-shell) .footer-link, #root:has(.chat-shell) .footer-info p, #root:has(.chat-shell) .footer-copyright p { color: #94a3b8; }
+#root:has(.chat-shell) .footer-link.bold { color: #e8eefc; }
+
+/* 학급 고르기 화면도 같은 밤하늘 */
+.setup-page { background-color: #0f172a; background-image: radial-gradient(1.4px 1.4px at 10% 14%, rgba(255,255,255,0.8) 50%, transparent 52%), radial-gradient(1px 1px at 22% 58%, rgba(156,195,255,0.8) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 84% 20%, rgba(255,209,102,0.9) 50%, transparent 52%), radial-gradient(1px 1px at 92% 66%, rgba(255,255,255,0.6) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 70% 90%, rgba(156,195,255,0.7) 50%, transparent 52%), radial-gradient(ellipse at 50% 0%, rgba(59,111,224,0.24), transparent 60%); }
+.setup-head h2 { color: #fff; font-size: 1.7rem; letter-spacing: -0.03em; }
+.setup-head p { color: #b6c2d9; }
+.setup-brand { background: transparent; border: 1px solid rgba(226,232,240,0.25); box-shadow: none; }
+.setup-card { border: none; box-shadow: none; border-radius: 18px; }
+.create-card { box-shadow: none !important; border: none !important; }
+.btn-demo { background: #ffd166 !important; color: #0f172a !important; box-shadow: none !important; border: none !important; }
+.btn-new { box-shadow: none !important; }
+.class-tile { border: none; }
+.class-tile:hover { box-shadow: 0 0 0 2px #ffd166; transform: none; }
+#root:has(.setup-page) .portal-footer { background: #0f172a; border-top: 1px solid rgba(226,232,240,0.1); }
+#root:has(.setup-page) .footer-link, #root:has(.setup-page) .footer-info p, #root:has(.setup-page) .footer-copyright p { color: #94a3b8; }
+#root:has(.setup-page) .footer-link.bold { color: #e8eefc; }
+
+/* 손질 */
+.alert-box.is-compact > div:nth-child(2) { display: none !important; }
+.app-container:has(.chat-shell) > .topbar .topbar-actions button { color: var(--text-strong); }
+#root:has(.setup-page) { padding: 0; height: auto; min-height: 100vh; align-items: stretch; }
+.how-strip { background: transparent; border: 1px solid rgba(226, 232, 240, 0.16); box-shadow: none; }
+.how-strip b, .how-strip strong { color: #fff; }
+.how-strip span, .how-strip p { color: #b6c2d9; }
+.how-arrow { color: rgba(226, 232, 240, 0.4); }
+.how-strip { backdrop-filter: none; }
+.how-ic, .how-item:nth-child(3) .how-ic, .how-item:nth-child(5) .how-ic { background: rgba(255, 255, 255, 0.08); color: #ffd166; }
+.how-num, .how-item:nth-child(3) .how-num, .how-item:nth-child(5) .how-num { background: #ffd166; color: #0f172a; box-shadow: none; }

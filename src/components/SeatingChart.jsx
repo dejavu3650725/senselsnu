@@ -524,7 +524,7 @@ const SeatingChart = ({ studentsData, classCode, classLabel, teacherProfile }) =
           title="배치 원칙을 고른 뒤, 규칙 엔진이 최적 배치를 찾고 AI가 근거를 검토합니다"
           style={{
             padding: '10px 18px', borderRadius: '10px', border: 'none',
-            background: isAiLoading ? '#a0aec0' : 'linear-gradient(90deg, #805ad5, #4a90e2)',
+            background: isAiLoading ? '#a0aec0' : '#1e293b',
             color: 'white', fontWeight: 'bold', fontSize: '0.9rem',
             cursor: isAiLoading ? 'not-allowed' : 'pointer',
             display: 'flex', alignItems: 'center', gap: '6px',
@@ -657,7 +657,7 @@ const SeatingChart = ({ studentsData, classCode, classLabel, teacherProfile }) =
       ) : (
         <>
           {/* 칠판/교탁 표시 */}
-          <div style={{ background: 'linear-gradient(90deg, #2d3748, #4a5568)', color: 'white', textAlign: 'center', padding: '10px', borderRadius: '12px', marginBottom: '20px', fontWeight: 'bold', letterSpacing: '4px', fontSize: '0.95rem' }}>
+          <div style={{ background: '#1e293b', color: 'white', textAlign: 'center', padding: '10px', borderRadius: '12px', marginBottom: '20px', fontWeight: 'bold', letterSpacing: '4px', fontSize: '0.95rem' }}>
             🧑‍🏫 칠판 · 교탁 (앞)
           </div>
 
@@ -839,7 +839,7 @@ const SeatingChart = ({ studentsData, classCode, classLabel, teacherProfile }) =
 
             <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
               <button onClick={() => setIsPolicyOpen(false)} style={{ flex: 1, padding: '13px', background: '#edf2f7', color: '#4a5568', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>취소</button>
-              <button onClick={handleSmartPropose} style={{ flex: 2, padding: '13px', background: 'linear-gradient(90deg, #805ad5, #4a90e2)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              <button onClick={handleSmartPropose} style={{ flex: 2, padding: '13px', background: '#1e293b', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                 <Sparkles size={16} /> 이 원칙으로 배치안 만들기
               </button>
             </div>
@@ -1001,7 +1001,7 @@ const SeatingChart = ({ studentsData, classCode, classLabel, teacherProfile }) =
             <div style={{ display: 'flex', gap: '10px' }}>
               <button onClick={closeProposal} style={{ flex: 1, padding: '14px', background: '#edf2f7', color: '#4a5568', border: 'none', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer' }}>취소</button>
               <button onClick={handleSmartPropose} style={{ flex: 1, padding: '14px', background: 'white', color: '#553c9a', border: '1px solid #d6bcfa', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer' }}>다른 안 보기</button>
-              <button onClick={applyAiProposal} style={{ flex: 2, padding: '14px', background: 'linear-gradient(90deg, #805ad5, #4a90e2)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', boxShadow: '0 4px 12px rgba(128, 90, 213, 0.3)' }}>이 배치안 적용하기</button>
+              <button onClick={applyAiProposal} style={{ flex: 2, padding: '14px', background: '#1e293b', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', boxShadow: '0 4px 12px rgba(128, 90, 213, 0.3)' }}>이 배치안 적용하기</button>
             </div>
             <p style={{ margin: '12px 0 0 0', color: '#a0aec0', fontSize: '0.8rem', textAlign: 'center' }}>
               적용 후에도 드래그로 자유롭게 수정할 수 있으며, 점검표가 실시간으로 갱신됩니다. [배치 저장]을 눌러야 최종 저장됩니다.

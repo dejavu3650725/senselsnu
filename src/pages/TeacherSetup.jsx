@@ -385,14 +385,14 @@ const TeacherSetup = () => {
             <p>학급을 고르면 바로 대시보드로 들어갑니다.</p>
           </div>
           <div className="setup-actions">
-            {demoClass && <button className="btn-demo" disabled={!!demoWorking} onClick={() => enterClass(demoClass)} title="가상 학생 23명이 내장된 학급으로 모든 기능을 체험합니다">🎬 {demoWorking ? demoWorking : '데모 학급 체험'}</button>}
+            {demoClass && <button className="btn-demo" disabled={!!demoWorking} onClick={() => enterClass(demoClass)} title="가상 학생 23명이 내장된 학급으로 모든 기능을 체험합니다">{demoWorking ? demoWorking : '데모 학급 체험'}</button>}
             {verified && <button className="btn-new" onClick={() => setShowCreate(v => !v)}><Plus size={16} /> 새 학급</button>}
           </div>
         </div>
 
         {verified === false && (
           <section className="setup-card create-card" style={{ borderColor: '#fde68a', boxShadow: '0 12px 30px rgba(214,158,46,0.12)' }}>
-            <div className="create-form-title">🔑 선생님 확인 <span>학급을 만들려면 교사용 코드를 한 번만 입력해 주세요. 데모 학급 체험은 코드 없이 가능해요.</span></div>
+            <div className="create-form-title">선생님 확인 <span>학급을 만들려면 교사용 코드를 한 번만 입력해 주세요. 데모 학급 체험은 코드 없이 가능해요.</span></div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
               <input className="code-input" style={{ flex: '1 1 220px', fontSize: '1.15rem', letterSpacing: '3px' }} value={inviteInput} onChange={e => { setInviteInput(e.target.value.toUpperCase()); setInviteError(''); }} placeholder="교사용 코드" onKeyDown={e => e.key === 'Enter' && verifyTeacher()} disabled={inviteBusy} />
               <button className="btn btn-primary" style={{ padding: '12px 18px' }} disabled={inviteBusy} onClick={verifyTeacher}>{inviteBusy ? '확인 중…' : '확인'}</button>

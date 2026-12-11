@@ -204,6 +204,7 @@ const TeacherDashboard = () => {
 
   // 긴급 알림 확인 처리
   const [ackNotes, setAckNotes] = useState({});
+  const [alertOpen, setAlertOpen] = useState(false); // 대시보드가 아닌 메뉴에서는 긴급 알림을 한 줄로 접어 둔다
   const handleAckAlert = async (studentId, alertTimestamp) => {
     const note = (ackNotes[studentId] || '').trim();
     try {
@@ -256,11 +257,15 @@ const TeacherDashboard = () => {
           )}
           {/* 🚨 긴급 알림(Red Alert) 배너 - 어떤 메뉴에서든 최상단 표시 */}
           {urgentAlerts.length > 0 && (
-            <div className="alert-box">
+            <div className={`alert-box${activeMenu !== '대시보드' && !alertOpen ? ' is-compact' : ''}`}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                 <div className="alert-head">
                   <span className="alert-dot" aria-hidden="true" />긴급 알림 {urgentAlerts.length}건<span className="alert-say">위기 신호가 감지되었습니다. 바로 확인해 주세요.</span>
+                  <span className="alert-who">{urgentAlerts.map(a => a.name).join(', ')}</span>
                 </div>
+                {activeMenu !== '대시보드' && (
+                  <button className="alert-toggle" onClick={() => setAlertOpen(v => !v)}>{alertOpen ? '접기' : '확인하기'}</button>
+                )}
                 {typeof Notification !== 'undefined' && Notification.permission === 'default' && (
                   <button
                     onClick={() => Notification.requestPermission()}
@@ -306,7 +311,7 @@ const TeacherDashboard = () => {
             </div>
           )}
 
-          <div className="header-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+          <div className={`header-row${activeMenu !== '대시보드' ? ' is-sub' : ''}`} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
             <h1 className="dashboard-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               {(activeClass?.className || teacherProfile.className || '우리 반')}
               <span style={{ fontWeight: 500, color: 'var(--text-muted)', fontSize: '1rem' }}>관계망 · 정서 건강</span>

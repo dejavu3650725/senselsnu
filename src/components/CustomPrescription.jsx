@@ -173,7 +173,7 @@ const CustomPrescription = ({ studentsData, teacherProfile, focusStudentId }) =>
           <button
             onClick={generateAll}
             disabled={isBatchRunning || pendingCount === 0}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: isBatchRunning || pendingCount === 0 ? '#a0aec0' : 'linear-gradient(90deg, #805ad5, #4a90e2)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: isBatchRunning || pendingCount === 0 ? 'not-allowed' : 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: isBatchRunning || pendingCount === 0 ? '#a0aec0' : '#1e293b', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: isBatchRunning || pendingCount === 0 ? 'not-allowed' : 'pointer' }}
           >
             {isBatchRunning ? <Loader size={16} /> : <Sparkles size={16} />}
             {isBatchRunning ? '순차 생성 중...' : `미생성 ${pendingCount}명 일괄 생성`}

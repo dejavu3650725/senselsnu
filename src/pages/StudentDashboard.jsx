@@ -627,11 +627,12 @@ const StudentDashboard = () => {
   // 2. 초기 설정 팝업 (모달)
   if (step === 'setup') {
     return (
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
-        <div style={{ background: 'white', padding: '40px', borderRadius: '24px', width: '90%', maxWidth: '400px', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-          <h2 style={{ marginTop: 0, color: 'var(--primary-color)' }}>프로필 만들기 🎨</h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>나의 진짜 이름과 여기서 사용할 닉네임을 적어주세요!</p>
-          
+      <div className="sheet-back">
+        <div className="sheet">
+          <h2 className="sheet-title">내 캐릭터 만들기</h2>
+          <p className="sheet-sub">진짜 이름과, 여기서 쓸 닉네임을 적어 줘.</p>
+
+          <div className="sheet-cols"><div>
           <div style={{ marginBottom: '16px', textAlign: 'left' }}>
             <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>내 이름 (실명)</label>
             <input 
@@ -671,8 +672,8 @@ const StudentDashboard = () => {
               maxLength={NICK_MAX}
               style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none' }}
             />
-            <p style={{ margin: '8px 0 0 0', fontSize: '0.8rem', color: '#a0aec0' }}>* {NICK_MAX}글자까지, 한글·영어·숫자만. 욕설·놀리는 말·선생님 흉내는 안 돼요. ({[...nickname].length}/{NICK_MAX})</p>
-            <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: '#a0aec0' }}>* 이전에 쓰던 실명을 입력하면 내 데이터가 그대로 복원됩니다!</p>
+            <p style={{ margin: '8px 0 0 0', fontSize: '0.8rem', color: '#a0aec0' }}>{NICK_MAX}글자까지, 한글·영어·숫자만. 욕이나 놀리는 말, 선생님 흉내는 안 돼. ({[...nickname].length}/{NICK_MAX})</p>
+            <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: '#a0aec0' }}>전에 쓰던 이름을 적으면 그때 이야기가 그대로 이어져.</p>
           </div>
 
           <div style={{ marginBottom: '20px', textAlign: 'left' }}>
@@ -686,7 +687,7 @@ const StudentDashboard = () => {
                   background: gender === '남' ? '#ebf8ff' : 'white', color: '#2b6cb0'
                 }}
               >
-                👦 남자
+                남자
               </button>
               <button
                 onClick={() => setGender('여')}
@@ -696,11 +697,12 @@ const StudentDashboard = () => {
                   background: gender === '여' ? '#fff5f7' : 'white', color: '#b83280'
                 }}
               >
-                👧 여자
+                여자
               </button>
             </div>
           </div>
 
+          </div><div>
           <div style={{ marginBottom: '20px', textAlign: 'left' }}>
             <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>나의 캐릭터</label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', maxHeight: '150px', overflowY: 'auto', padding: '4px' }}>
@@ -720,8 +722,8 @@ const StudentDashboard = () => {
             </div>
           </div>
 
-          <div style={{ marginBottom: '30px', textAlign: 'left' }}>
-            <label style={{ display: 'block', marginBottom: '12px', fontWeight: 'bold', color: 'var(--text-main)' }}>오늘의 기분은 어때요?</label>
+          <div style={{ marginBottom: '4px', textAlign: 'left' }}>
+            <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>오늘 기분은 어때?</label>
             <div style={{ display: 'flex', gap: '10px' }}>
               <button onClick={() => setMood('건강')} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: mood === '건강' ? '2px solid #48bb78' : '1px solid #e2e8f0', background: mood === '건강' ? '#f0fff4' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                 <Smile color="#48bb78" /> <span>좋음</span>
@@ -735,6 +737,8 @@ const StudentDashboard = () => {
             </div>
           </div>
 
+          </div></div>
+
           {setupError && (
             <div style={{ color: '#e53e3e', fontSize: '0.9rem', marginBottom: '16px', fontWeight: 'bold' }}>
               {setupError}
@@ -744,13 +748,9 @@ const StudentDashboard = () => {
           <button 
             onClick={handleSetupComplete} 
             disabled={isLoading}
-            style={{ 
-              width: '100%', padding: '16px', background: isLoading ? '#a0aec0' : 'var(--primary-color)', 
-              color: 'white', border: 'none', borderRadius: '12px', fontSize: '1.1rem', fontWeight: 'bold', 
-              cursor: isLoading ? 'not-allowed' : 'pointer', boxShadow: '0 4px 12px rgba(74, 144, 226, 0.3)' 
-            }}
+            className="sheet-go"
           >
-            {isLoading ? '연결 중...' : '상담 시작하기'}
+            {isLoading ? '연결 중…' : '시작하기'}
           </button>
         </div>
       </div>
