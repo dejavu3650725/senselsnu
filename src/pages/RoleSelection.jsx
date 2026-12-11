@@ -32,6 +32,9 @@ const StarTree = ({ lit = 0 }) => (
     {LINKS.map(([a, b], i) => (
       <line key={`l${i}`} className="link" pathLength="1" x1={STARS[a][0]} y1={STARS[a][1]} x2={STARS[b][0]} y2={STARS[b][1]} style={{ '--i': i }} />
     ))}
+    {LINKS.map(([a, b], i) => (
+      <line key={`g${i}`} className="flow" pathLength="1" x1={STARS[a][0]} y1={STARS[a][1]} x2={STARS[b][0]} y2={STARS[b][1]} style={{ '--i': i }} />
+    ))}
     {STARS.map(([x, y, r], i) => (
       <g key={`s${i}`} className={`star${GOLD.has(i) ? ' gold' : ''}${i < lit ? ' lit' : ''}`} style={{ '--i': i }}>
         <circle className="halo" cx={x} cy={y} r={r * 3.2} />
@@ -55,6 +58,8 @@ const RoleSelection = () => {
   const [codeError, setCodeError] = useState('');
   const TEACHER_CODE = 'SENSELSNU';
   const [error, setError] = useState('');
+  // 어느 입구를 보고 있는지: 선생님 쪽이면 별자리가, 학생 쪽이면 나무가 도드라진다.
+  const [look, setLook] = useState('');
 
   // 선생님 확인: 구글 로그인 전에 교사용 코드를 한 번 받는다 (이 브라우저에 기억)
   const startTeacher = () => {
@@ -122,7 +127,7 @@ const RoleSelection = () => {
   };
 
   return (
-    <div className="landing night">
+    <div className={`landing night${look ? ` is-${look}` : ''}`}>
       <div className="night-sky" aria-hidden="true"><StarTree lit={classCodeInput.trim().length * 2} /></div>
 
       <header className="night-head">
@@ -132,32 +137,33 @@ const RoleSelection = () => {
 
       <div className="night-hero">
         <h1 className="night-brand" translate="no"><span>SEN</span> <span>SEL</span></h1>
-        <p className="night-sub">환영합니다! 어떤 역할로 접속하시겠어요?</p>
+        <p className="night-line">별 하나하나가 이어져,<br />우리 반이 됩니다.</p>
+        <p className="night-sub">선생님은 구글 계정으로, 학생은 학급 코드로 들어와요.</p>
       </div>
 
       <div className="night-doors">
-        <div className="door">
+        <div className="door" onMouseEnter={() => setLook('teacher')} onMouseLeave={() => setLook('')} onFocus={() => setLook('teacher')} onBlur={() => setLook('')}>
           <div className="door-top">
             <span className="door-icon teacher"><BookOpen size={22} /></span>
             <h2>선생님</h2>
           </div>
-          <p>학교 구글 계정으로 로그인해 학급을 만들고, 학생들에게 나눠 줄 학급 코드를 받으세요.</p>
-          <div className="door-tags"><span>가상 학급으로 바로 체험</span><span>1분 체험 안내</span></div>
+          <p>학교 구글 계정으로 들어와 학급을 만들면, 학생에게 나눠 줄 학급 코드가 나옵니다.</p>
+          <div className="door-tags"><span>가상 학급으로 먼저 체험</span><span>1분이면 둘러봅니다</span></div>
           <button className="role-btn teacher" onClick={startTeacher} disabled={isSigningIn}><LogIn size={18} /> {isSigningIn ? '로그인 중…' : '구글 계정으로 로그인'}</button>
         </div>
 
-        <div className="door">
+        <div className="door" onMouseEnter={() => setLook('student')} onMouseLeave={() => setLook('')} onFocus={() => setLook('student')} onBlur={() => setLook('')}>
           <div className="door-top">
             <span className="door-icon student"><Users size={22} /></span>
             <h2>학생</h2>
           </div>
-          <p>선생님이 알려준 학급 코드를 적으면 바로 나무와 이야기할 수 있어. 따로 가입하지 않아도 돼.</p>
+          <p>선생님이 알려 준 학급 코드만 적으면 돼. 가입 없이 바로 나무와 이야기할 수 있어.</p>
           <input
             className="code-input"
             type="text"
             value={classCodeInput}
             onChange={e => { setClassCodeInput(e.target.value); setError(''); }}
-            placeholder="학급 코드 입력"
+            placeholder="학급 코드"
             aria-label="학급 코드"
             maxLength={12}
             onKeyDown={e => e.key === 'Enter' && handleStudentJoin()}
@@ -187,9 +193,9 @@ const RoleSelection = () => {
       )}
 
       <div className="night-notes">
-        <div><b>어떤 이야기든 괜찮아</b>정답은 없어. 나무는 네 말을 듣고, 궁금한 걸 하나씩만 물어봐.</div>
-        <div><b>나무는 사람이 아니야</b>AI 친구야. 네가 한 이야기를 그대로 저장하지 않고, 이름이나 전화번호 같은 건 묻지 않아.</div>
-        <div><b>힘든 일이 있으면</b>혼자 끙끙대지 않아도 돼. 많이 힘든 일은 선생님이나 어른이 함께 도와줄 수 있어.</div>
+        <div><b>어떤 이야기든 괜찮아</b>정답은 없어. 나무는 끝까지 듣고, 궁금한 건 하나씩만 물어봐.</div>
+        <div><b>나무는 사람이 아니야</b>AI 친구야. 네가 한 말을 그대로 저장하지 않고, 이름이나 전화번호는 묻지 않아.</div>
+        <div><b>힘든 일이 있으면</b>혼자 견디지 않아도 돼. 많이 힘든 일은 선생님이나 어른이 함께 도울 수 있어.</div>
       </div>
     </div>
   );

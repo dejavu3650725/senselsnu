@@ -768,12 +768,22 @@ input:focus, textarea:focus, select:focus { border-color: var(--primary-color) !
   color: var(--ink); border-radius: var(--radius-lg); word-break: keep-all; text-align: left;
 }
 .night > * { position: relative; z-index: 1; }
-.night-sky { position: absolute; z-index: 0; top: clamp(56px, 9vh, 90px); bottom: clamp(120px, 19vh, 170px); left: 25%; width: 34%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.night-sky { position: absolute; z-index: 0; top: clamp(40px, 6vh, 70px); bottom: clamp(110px, 16vh, 150px); left: 24%; width: 38%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .star-tree { height: 100%; width: auto; max-width: 100%; overflow: visible; }
 @keyframes link-draw { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes star-on { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
 @keyframes twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }
 .star-tree .link { stroke: rgba(156, 195, 255, 0.42); stroke-width: 1; stroke-linecap: round; stroke-dasharray: 1; animation: link-draw 0.9s ease-out both; animation-delay: calc(0.9s + var(--i) * 70ms); }
+/* 선을 따라 작은 빛이 별에서 별로 건너간다 */
+@keyframes flow { 0% { stroke-dashoffset: 0.14; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+.star-tree .flow { stroke: #dbe8ff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0.14 1; stroke-dashoffset: 0.14; opacity: 0; animation: flow 2.6s ease-in-out infinite; animation-delay: calc(3.4s + var(--i) * 0.41s); }
+.star-tree .link, .star-tree .flow { transition: stroke 0.5s ease, stroke-width 0.5s ease; }
+/* 선생님 입구를 보면 별자리가, 학생 입구를 보면 나무가 도드라진다 */
+.night.is-teacher .star-tree .link { stroke: rgba(156, 195, 255, 0.9); stroke-width: 1.5; }
+.night.is-student .star-tree .link { stroke: rgba(134, 239, 172, 0.55); stroke-width: 1.8; }
+.night.is-student .star-tree .core, .night.is-student .star-tree .halo { fill: #86efac; }
+.night.is-student .star-tree .gold .core, .night.is-student .star-tree .gold .halo, .night.is-student .star-tree .lit .core, .night.is-student .star-tree .lit .halo { fill: var(--gold); }
+.night.is-student .star-tree .flow { stroke: #d9f99d; }
 .star-tree .star { transform-box: fill-box; transform-origin: center; animation: star-on 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.15s + var(--i) * 45ms); }
 .star-tree .core { fill: var(--star); animation: twinkle 4.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); }
 .star-tree .halo { fill: var(--star); opacity: 0.1; }
@@ -790,7 +800,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--primary-color) !
 .night-hero { grid-column: 1; grid-row: 2; align-self: end; padding-bottom: clamp(8px, 3vh, 36px); animation: fadeUp 0.7s ease 0.2s both; }
 .night-brand { margin: 0; color: #fff; font-weight: 900; font-size: clamp(3.2rem, 7.4vw, 7.4rem); line-height: 0.9; letter-spacing: -0.055em; }
 .night-brand span { display: block; }
-.night-sub { margin: 18px 0 0; max-width: 13em; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.55; color: var(--dim); }
+.night-line { margin: 22px 0 0; font-size: clamp(1.25rem, 1.9vw, 1.8rem); font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; color: #fff; }
+.night-sub { margin: 12px 0 0; max-width: 17em; font-size: clamp(0.92rem, 1.05vw, 1.02rem); line-height: 1.55; color: var(--dim); }
 
 .night-doors { grid-column: 3; grid-row: 2; align-self: center; display: grid; gap: 14px; animation: fadeUp 0.7s ease 0.35s both; }
 .door { display: flex; flex-direction: column; gap: 12px; padding: 22px 22px 20px; background: #fff; color: var(--text-main); border-radius: 18px; }
@@ -807,7 +818,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--primary-color) !
 .night .role-btn.teacher:hover { background: var(--primary-hover); filter: none; }
 .night .role-btn.student { background: #2f8f5b; }
 .night .role-btn.student:hover { background: #277a4d; filter: none; }
-.night .code-input { border-radius: 12px; }
+.night .code-input { border-radius: 12px; text-transform: none; }
 
 .night-notes { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(18px, 3vw, 40px); margin-top: clamp(18px, 3vh, 30px); padding-top: 18px; border-top: 1px solid rgba(226, 232, 240, 0.16); animation: fadeUp 0.7s ease 0.5s both; }
 .night-notes div { font-size: 0.88rem; line-height: 1.6; color: var(--dim); }
@@ -831,6 +842,8 @@ body:has(.night) { background: #0f172a; background-image: none; }
   .night .code-input { padding: 9px 12px; font-size: 1.15rem; }
   .night-notes { margin-top: 12px; padding-top: 12px; }
   .night-notes div { font-size: 0.82rem; line-height: 1.5; }
+  .night-line { margin-top: 14px; font-size: 1.2rem; }
+  .night-brand { font-size: clamp(3rem, 6.4vw, 6rem); }
 }
 @media (max-width: 900px) {
   .night { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 22px; min-height: 0; }
@@ -846,6 +859,7 @@ body:has(.night) { background: #0f172a; background-image: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .star-tree .link, .star-tree .star, .star-tree .core, .star-tree .dust, .night-hero, .night-doors, .night-notes { animation: none; }
+  .star-tree .flow { animation: none; opacity: 0; }
 }
 
 /* =====================================================================
