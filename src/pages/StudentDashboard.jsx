@@ -8,6 +8,7 @@ import { keyId, keySuffix, nameKey, normalizePin, isValidRealName, INDEX_VERSION
 import { apiPost, ensureStudentSession } from '../utils/apiClient';
 import { seoulGradeLabel } from '../utils/seoulSel';
 import { skillsForLevel, areaOfSkill, monthlySkillCounts, badgeFor, defaultMission, missionById, weekKey, dayKey } from '../utils/growth';
+import TreeScene from '../components/TreeScene';
 import GrowthPanel from '../components/GrowthPanel';
 import { studentPromises } from '../utils/aiGuideline';
 import { validateNickname, sanitizeNicknameInput, NICK_MAX } from '../utils/nickname';
@@ -633,6 +634,11 @@ const StudentDashboard = () => {
           <p className="sheet-sub">진짜 이름과, 여기서 쓸 닉네임을 적어 줘.</p>
 
           <div className="sheet-cols"><div>
+          <div className="me-stage" aria-hidden="true">
+            <span key={avatar} className="me-avatar">{avatar}</span>
+            <span className="me-name">{nickname || '닉네임'}</span>
+            <span className={`me-mood m-${mood === '건강' ? 'good' : mood === '힘듦' ? 'low' : 'mid'}`} />
+          </div>
           <div style={{ marginBottom: '16px', textAlign: 'left' }}>
             <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>내 이름 (실명)</label>
             <input 
@@ -705,10 +711,11 @@ const StudentDashboard = () => {
           </div><div>
           <div style={{ marginBottom: '20px', textAlign: 'left' }}>
             <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: 'var(--text-main)' }}>나의 캐릭터</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', maxHeight: '150px', overflowY: 'auto', padding: '4px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', maxHeight: '236px', overflowY: 'auto', padding: '4px' }} className="me-grid">
               {AVATAR_LIST.map(emoji => (
                 <button 
                   key={emoji}
+                  className={`me-pick${avatar === emoji ? ' on' : ''}`}
                   onClick={() => setAvatar(emoji)}
                   style={{ 
                     padding: '8px 0', fontSize: '1.5rem', background: avatar === emoji ? '#f0f3f8' : 'white', 
@@ -849,6 +856,16 @@ const StudentDashboard = () => {
 
       <div className="main-layout" style={{ background: 'transparent', padding: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'auto' }}>
         <div className="chat-shell">
+          <TreeScene
+            state={isTyping ? 'think' : input.trim() ? 'listen' : 'idle'}
+            growth={monthCounts.length}
+            stars={messages.filter(m => m.sender === 'user').length}
+            avatar={avatar}
+            nickname={nickname}
+            hopKey={messages.filter(m => m.sender === 'bot').length}
+            sendKey={messages.filter(m => m.sender === 'user').length}
+          />
+          <div className="chat-col">
           <div className="chat-head">
             <div className="chat-bot-avatar">🌳</div>
             <div style={{ minWidth: 0 }}>
@@ -916,6 +933,7 @@ const StudentDashboard = () => {
             <button className="chat-send" onClick={() => handleSend()} disabled={isTyping || input.trim() === '' || limitReached} aria-label="보내기">
               <Send size={22} />
             </button>
+          </div>
           </div>
         </div>
       </div>

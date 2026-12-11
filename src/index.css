@@ -1242,3 +1242,118 @@ b, strong { font-weight: 700; }
 .dashboard-content .glass-card.widget.sg { padding: 0 !important; }
 .dashboard-content .glass-card.widget { padding: 20px 22px !important; }
 .dashboard-content h2 + p, .dashboard-content h2 + div { font-size: 0.9rem !important; }
+
+
+/* =====================================================================
+   학생 대화: 밤 언덕의 나무와 내 캐릭터
+   - 왼쪽은 장면(살아 있는 나무, 내 캐릭터, 이야기만큼 뜨는 별), 오른쪽은 대화.
+   - 좁은 화면에서는 장면이 위쪽 띠가 된다.
+   ===================================================================== */
+.app-container:has(.chat-shell) .main-layout { padding: 0 !important; align-items: stretch !important; }
+.app-container:has(.chat-shell) .chat-shell { max-width: 1180px; width: 100%; height: auto; max-height: none; margin: 0 auto; display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); background: transparent; border-radius: 0; overflow: hidden; }
+.chat-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 0 20px 18px 0; }
+
+.tree-scene { position: relative; min-height: 0; overflow: hidden; }
+.tree-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ts-names { position: absolute; left: 0; right: 0; bottom: 46px; pointer-events: none; }
+.ts-names span { position: absolute; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(11, 18, 36, 0.7); color: #fff; font-size: 0.8rem; font-weight: 700; white-space: nowrap; max-width: 44%; overflow: hidden; text-overflow: ellipsis; }
+.ts-name-tree { left: 47.5%; } .ts-name-me { left: 82.5%; color: #ffd166 !important; }
+.ts-count { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 0.82rem; color: #b6c2d9; }
+.ts-count b { color: #ffd166; font-size: 1rem; }
+
+@keyframes ts-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes ts-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes ts-hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-22px) scale(0.97, 1.04); } 55% { transform: translateY(0) scale(1.05, 0.94); } 75% { transform: translateY(-6px) scale(1, 1); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes ts-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ts-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes ts-far { 0%, 100% { opacity: 0.6; } 50% { opacity: 0.15; } }
+@keyframes ts-think { 0%, 100% { transform: translateY(0) scale(0.6); opacity: 0.2; } 50% { transform: translateY(-12px) scale(1.2); opacity: 1; } }
+@keyframes ts-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.tree-scene svg * { transform-box: fill-box; }
+.ts-far { fill: #fff; animation: ts-far 5s ease-in-out infinite; animation-delay: var(--d); }
+.ts-star { transform-origin: center; animation: ts-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both, ts-twinkle var(--tw) ease-in-out infinite 0.8s; }
+.ts-crown { transform-origin: 50% 100%; animation: ts-sway 5.5s ease-in-out infinite; transition: transform 0.4s ease; }
+.ts-hop { transform-origin: 50% 100%; animation: ts-hop 0.8s cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+.ts-eye { transform-origin: center; animation: ts-blink 4.6s infinite; }
+.ts-glint, .ts-eyes { transition: transform 0.3s ease; }
+.ts-eyes-shut, .ts-mouth-o, .ts-think { opacity: 0; transition: opacity 0.25s ease; }
+.ts-mouth, .ts-eyes { transition: opacity 0.25s ease, transform 0.3s ease; }
+.ts-fruit { transform-origin: center; animation: ts-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(0.4s + var(--i) * 0.12s); }
+.ts-me-hop { transform-origin: 50% 100%; animation: ts-hop 0.7s cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+.ts-me { animation: ts-bob 3.2s ease-in-out infinite; }
+/* 내가 글을 쓰는 동안: 내 쪽으로 기울이고 눈이 나를 본다 */
+.is-listen .ts-crown { animation: none; transform: rotate(4deg); }
+.is-listen .ts-eyes { transform: translateX(5px); }
+.is-listen .ts-mouth { opacity: 0; } .is-listen .ts-mouth-o { opacity: 1; }
+/* 답을 생각하는 동안: 눈을 감고 잎이 반짝인다 */
+.is-think .ts-eyes { opacity: 0; } .is-think .ts-eyes-shut { opacity: 1; }
+.is-think .ts-think { opacity: 1; }
+.is-think .ts-think circle { transform-origin: center; animation: ts-think 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+
+/* 대화 쪽 */
+.app-container:has(.chat-shell) .chat-head { background: transparent; border-bottom: none; padding: 6px 4px 12px; color: #fff; }
+.app-container:has(.chat-shell) .chat-head h2 { color: #fff; font-size: 1.3rem !important; }
+.app-container:has(.chat-shell) .chat-head p { color: #b6c2d9 !important; }
+.app-container:has(.chat-shell) .chat-head > div:last-child { color: #b6c2d9 !important; }
+.app-container:has(.chat-shell) .chat-head button { background: rgba(255, 209, 102, 0.16) !important; color: #ffd166 !important; }
+.chat-bot-avatar { display: none; }
+.app-container:has(.chat-shell) .chat-log { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(226, 232, 240, 0.1); border-bottom: none; border-radius: 22px 22px 0 0; padding: 22px 20px 10px; gap: 12px; }
+.app-container:has(.chat-shell) .chat-quick, .app-container:has(.chat-shell) .chat-input-area { background: rgba(255, 255, 255, 0.04); border-left: 1px solid rgba(226, 232, 240, 0.1); border-right: 1px solid rgba(226, 232, 240, 0.1); }
+.app-container:has(.chat-shell) .chat-input-area { border-top: none; border-bottom: 1px solid rgba(226, 232, 240, 0.1); border-radius: 0 0 22px 22px; padding: 10px 14px 14px; }
+@keyframes bubble-in { 0% { opacity: 0; transform: translateY(10px) scale(0.92); } 60% { opacity: 1; transform: translateY(-2px) scale(1.02); } 100% { opacity: 1; transform: none; } }
+.chat-row { animation: bubble-in 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both; max-width: 84%; }
+.chat-row.bot { transform-origin: left bottom; } .chat-row.user { transform-origin: right bottom; }
+.chat-row.bot .chat-mini-avatar { display: none; }
+.chat-row.user .chat-mini-avatar { width: 38px; height: 38px; font-size: 1.4rem; background: rgba(255, 209, 102, 0.16) !important; }
+.chat-bubble { font-size: 1.06rem; line-height: 1.6; padding: 13px 17px; border-radius: 20px; }
+.chat-row.bot .chat-bubble { background: #fff; border: none; color: #0b1224; border-bottom-left-radius: 6px; }
+.chat-row.user .chat-bubble { background: #ffd166; color: #0b1224; font-weight: 600; border-bottom-right-radius: 6px; }
+.chat-typing span { background: #3fae6a; width: 8px; height: 8px; }
+.chat-quick { padding: 6px 20px 8px; }
+.chat-quick button { border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 0.92rem; padding: 9px 15px; transition: transform 0.12s ease, background 0.15s ease; }
+.chat-quick button:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-2px); }
+.chat-input { background: #fff; border: 2px solid transparent; font-size: 1.06rem; padding: 15px 22px; }
+.chat-input:focus { border-color: #ffd166 !important; }
+.chat-send { background: #ffd166; color: #0b1224; width: 54px; height: 54px; transition: transform 0.12s ease; }
+.chat-send:not(:disabled):hover { background: #ffdc85; transform: scale(1.08) rotate(-8deg); }
+.chat-send:not(:disabled):active { transform: scale(0.94); }
+
+/* 캐릭터 만들기: 고르는 대로 무대 위의 내 캐릭터가 바뀐다 */
+@keyframes me-pop { 0% { transform: scale(0.3) rotate(-18deg); } 60% { transform: scale(1.18) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+.me-stage { position: relative; height: 150px; margin-bottom: 16px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background-color: #0f172a; background-image: radial-gradient(1.4px 1.4px at 14% 24%, rgba(255,255,255,0.8) 50%, transparent 52%), radial-gradient(1px 1px at 78% 18%, rgba(156,195,255,0.8) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 88% 64%, rgba(255,209,102,0.9) 50%, transparent 52%), radial-gradient(1px 1px at 24% 76%, rgba(255,255,255,0.6) 50%, transparent 52%), radial-gradient(circle at 50% 42%, rgba(255,209,102,0.22), transparent 46%); }
+.me-avatar { font-size: 4rem; line-height: 1.1; display: inline-block; animation: me-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both, ts-bob 3s ease-in-out infinite 0.5s; }
+.me-name { padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #ffd166; font-size: 0.9rem; font-weight: 800; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-mood { position: absolute; top: 12px; right: 12px; width: 12px; height: 12px; border-radius: 50%; }
+.me-mood.m-good { background: #3fae6a; } .me-mood.m-mid { background: #e0b02a; } .me-mood.m-low { background: #e5584d; }
+.me-pick { border-radius: 12px !important; transition: transform 0.14s ease !important; }
+.me-pick:hover { transform: scale(1.14) rotate(-4deg); }
+.me-pick.on { border-color: #e0a416 !important; background: #fff6d8 !important; transform: scale(1.08); }
+
+@media (max-width: 860px) {
+  .app-container:has(.chat-shell) .chat-shell { grid-template-columns: 1fr; grid-template-rows: 150px minmax(0, 1fr); }
+  .chat-col { padding: 0 10px 10px; }
+  .ts-count { display: none; } .ts-names { bottom: 6px; }
+  .app-container:has(.chat-shell) .chat-head p { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-crown, .ts-eye, .ts-hop, .ts-me, .ts-me-hop, .ts-far, .ts-star, .ts-fruit, .chat-row, .me-avatar { animation: none; }
+}
+
+.app-container:has(.chat-shell) .chat-shell { max-width: none; grid-template-columns: minmax(300px, 44%) minmax(0, 1fr); }
+.chat-col { max-width: 760px; padding-right: 24px; }
+.tree-scene { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
+.tree-scene svg { overflow: visible; }
+.ts-me-name { font-family: inherit; font-size: 15px; font-weight: 800; fill: #ffd166; paint-order: stroke; stroke: rgba(11, 18, 36, 0.85); stroke-width: 4px; stroke-linejoin: round; }
+.ts-count { left: auto; right: 12%; bottom: 18px; text-align: right; }
+@media (max-width: 860px) { .tree-scene { -webkit-mask-image: none; mask-image: none; } .ts-me-name { display: none; } }
+.tree-scene { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
+.ts-count { left: 7%; right: auto; text-align: left; }
+@media (max-width: 860px) {
+  .app-container:has(.chat-shell) .chat-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: 150px minmax(0, 1fr); }
+  .chat-col { max-width: none; padding: 0 10px 10px; }
+  .tree-scene { -webkit-mask-image: none; mask-image: none; }
+  .tree-scene svg { left: 50%; right: auto; width: 240px; transform: translateX(-50%); }
+  .app-container:has(.chat-shell) .chat-head > div:last-child { font-size: 0.72rem !important; }
+}
+.chat-input { min-width: 0; }
+@media (max-width: 860px) { .app-container:has(.chat-shell) .chat-shell { height: calc(100dvh - 60px); } }
