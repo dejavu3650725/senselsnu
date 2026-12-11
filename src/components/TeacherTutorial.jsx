@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Sparkles, Users, HeartHandshake, LayoutGrid, Mail, ShieldCheck } from 'lucide-react';
+import { Users, HeartHandshake, LayoutGrid, Mail, ShieldCheck } from 'lucide-react';
 
 /**
  * 첫 로그인 환영 창 — 한 번만(브라우저 기준). "1분 체험 시작"이 QuickTour를 연다.
@@ -21,28 +21,23 @@ const TeacherTutorial = ({ onStartTour, isDemo }) => {
   ];
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px' }}>
-      <div className="glass-card" style={{ width: '100%', maxWidth: '560px', background: 'white', padding: '32px', borderRadius: '18px', animation: 'slideUp 0.3s ease-out' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '18px' }}>
-          <div style={{ width: 54, height: 54, background: 'var(--primary-light)', borderRadius: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}><Shield size={28} color="var(--primary-color)" /></div>
-          <div>
-            <h2 style={{ fontSize: '1.4rem', color: 'var(--text-strong)', margin: 0 }}>센셀에 오신 것을 환영합니다</h2>
-            <p style={{ color: 'var(--text-muted)', margin: '2px 0 0', fontSize: '0.9rem' }}>{isDemo ? '체험 학급입니다 — 가상 학생 23명의 관계망·신호·기록이 내장되어 있어요.' : '평가가 아니라 심리적 안전망을 만드는 도구입니다.'}</p>
-          </div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {rows.map(r => (
-            <div key={r.t} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', background: 'var(--surface-2)', borderRadius: '12px', padding: '10px 12px' }}>
-              <span style={{ color: 'var(--primary-color)', marginTop: '2px', flexShrink: 0 }}>{r.icon}</span>
-              <div><b style={{ display: 'block', fontSize: '0.95rem' }}>{r.t}</b><span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', lineHeight: 1.5 }}>{r.d}</span></div>
-            </div>
+    <div className="sheet-back welcome-back">
+      <div className="hello welcome">
+        <h2 className="hello-title">센셀에 오신 것을 환영합니다</h2>
+        <p className="hello-sub">{isDemo ? '체험 학급입니다. 가상 학생 23명의 관계망·신호·기록이 들어 있어요.' : '평가가 아니라 심리적 안전망을 만드는 도구입니다.'}</p>
+        <ol className="hello-list">
+          {rows.map((r, i) => (
+            <li key={r.t}>
+              <span className="hello-num">{i + 1}</span>
+              <div><b>{r.t}</b><span>{r.d}</span></div>
+            </li>
           ))}
+        </ol>
+        <div className="welcome-actions">
+          <button className="welcome-skip" onClick={close}>바로 시작</button>
+          <button className="sheet-go" onClick={() => { close(); if (onStartTour) onStartTour(); }}>1분 체험으로 둘러보기</button>
         </div>
-        <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
-          <button className="btn btn-secondary" style={{ flex: 1 }} onClick={close}>바로 시작</button>
-          <button className="btn btn-primary" style={{ flex: 2 }} onClick={() => { close(); onStartTour && onStartTour(); }}><Sparkles size={16} /> 1분 체험으로 둘러보기</button>
-        </div>
-        <div style={{ fontSize: '0.75rem', color: 'var(--text-faint)', textAlign: 'center', marginTop: '10px' }}>언제든 상단의 [1분 체험] 버튼으로 다시 볼 수 있어요.</div>
+        <div className="welcome-foot">언제든 위쪽의 [1분 체험] 단추로 다시 볼 수 있어요.</div>
       </div>
     </div>
   );

@@ -32,8 +32,8 @@ const GrowthPanel = ({ gradeLabel, skillLog = [], mission, missionDone, onMissio
       )}
 
       {open && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(17,24,39,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1100 }} onClick={onClose}>
-          <div onClick={e => e.stopPropagation()} style={{ background: 'white', padding: '24px', borderRadius: '18px', width: '94%', maxWidth: '560px', maxHeight: '88vh', overflowY: 'auto', boxShadow: 'var(--shadow-lg)' }}>
+        <div className="oops-back grow-back" onClick={onClose}>
+          <div onClick={e => e.stopPropagation()} className="sheet grow-sheet">
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
               <Sprout size={22} color="#2f9e5b" />
               <h3 style={{ margin: 0, fontSize: '1.25rem' }}>나의 성장 기록</h3>

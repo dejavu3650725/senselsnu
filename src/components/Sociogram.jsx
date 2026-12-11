@@ -42,9 +42,9 @@ const DUST = Array.from({ length: 46 }, (_, i) => {
 const Sociogram = ({ studentsData = [], teacherProfile }) => {
   const [selectedId, setSelectedId] = useState(null);
   const [hoverId, setHoverId] = useState(null);
-  const [show, setShow] = useState('all'); // all | mutual
+  const [show, setShow] = useState('all'); // all | mutual | conflict
 
-  const { nodes, links } = useMemo(() => {
+  const { nodes, links, conflicts } = useMemo(() => {
     // 닉네임 기준 중복 제거 (동일 닉네임은 최신 데이터로 통합)
     const uniqueStudentsMap = new Map();
     studentsData.forEach(student => {
@@ -178,7 +178,13 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
     nodeList.forEach(nd => { nd.x = CX + nd.u * AX; nd.y = CY + nd.v; nd.far = Math.min(1, Math.sqrt(nd.u * nd.u + nd.v * nd.v) / R_MAX); });
     nodeList.maxRec = maxRec;
 
-    return { nodes: nodeList, links: linkList };
+    // 갈등 신호: 학생이 말한 내용 그대로 (서로 언급했으면 굵게)
+    const cSet = new Set();
+    nodeList.forEach(src => (src.conflicts || []).forEach(nick => { const t = findTarget(nick); if (t && t.id !== src.id) cSet.add(`${src.id}>${t.id}`); }));
+    const conflictList = []; const cDone = new Set();
+    cSet.forEach(key => { const [a, b] = key.split('>'); const both = cSet.has(`${b}>${a}`); const pk = [a, b].sort().join('|'); if (both) { if (cDone.has(pk)) return; cDone.add(pk); } conflictList.push({ source: a, target: b, mutual: both }); });
+
+    return { nodes: nodeList, links: linkList, conflicts: conflictList };
   }, [studentsData]);
 
   const nodeById = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
@@ -238,7 +244,8 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
   const aloneCount = nodes.filter(n => !n.linked).length;
   const maxRec = nodes.maxRec || 1;
   const rings = Array.from({ length: maxRec + 1 }, (_, k) => k).filter(k => maxRec <= 6 || k % 2 === 0 || k === maxRec);
-  const shown = links.filter(l => show === 'all' || l.mutual);
+  const shown = show === 'conflict' ? [] : links.filter(l => show === 'all' || l.mutual);
+  const inConflict = new Set(conflicts.flatMap(c => [c.source, c.target]));
 
   const chip = (n) => (
     <button key={n.id} className="sg-chip" style={{ color: genderLabelColor(n.gender) }} onClick={() => setSelectedId(n.id)}>{n.realName}</button>
@@ -266,6 +273,7 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
         <div className="sg-seg" role="group" aria-label="보이는 선">
           <button className={show === 'all' ? 'on' : ''} onClick={() => setShow('all')}>전체</button>
           <button className={show === 'mutual' ? 'on' : ''} onClick={() => setShow('mutual')}>서로 지목만</button>
+          <button className={show === 'conflict' ? 'on red' : ''} onClick={() => setShow('conflict')}>갈등 신호{conflicts.length > 0 && <b>{conflicts.length}</b>}</button>
         </div>
       </div>
 
@@ -275,6 +283,7 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
         <span><i className="ln gold" />서로 지목</span>
         <span><i className="ln" />한쪽 지목, 빛이 흐르는 쪽이 지목받은 친구</span>
         <span><i className="dot ring" />아직 이어지지 않은 별</span>
+        {show === 'conflict' && <span><i className="ln red" />학생이 말한 갈등 신호 (사실 확인 전), 굵은 선은 서로 언급</span>}
       </div>
 
       {selectedInfo && (
@@ -349,12 +358,28 @@ const Sociogram = ({ studentsData = [], teacherProfile }) => {
               })}
             </g>
 
+            {show === 'conflict' && (
+              <g className="sg-conflicts">
+                {conflicts.map((c, idx) => {
+                  const ends = linkEnds(c);
+                  if (!ends) return null;
+                  const on = !focusId || touches(c, focusId);
+                  return (
+                    <g key={`${c.source}x${c.target}`} className={`sg-conf${c.mutual ? ' both' : ''}${on ? '' : ' off'}`} style={{ '--i': idx }}>
+                      <title>{c.mutual ? `${ends.s.realName} ↔ ${ends.t.realName} (서로 갈등 언급)` : `${ends.s.realName} → ${ends.t.realName} (갈등 언급)`}</title>
+                      <line pathLength="1" x1={ends.x1} y1={ends.y1} x2={ends.x2} y2={ends.y2} markerEnd={c.mutual ? undefined : 'url(#sgArrow)'} />
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+
             {/* 별과 이름 */}
             <g className="sg-stars">
               {nodes.map((node, i) => {
                 const size = starSize(node);
                 const c = moodColor(node.mood);
-                const active = isNodeActive(node.id);
+                const active = show === 'conflict' ? (focusId ? node.id === focusId || conflicts.some(c => touches(c, focusId) && touches(c, node.id)) : inConflict.has(node.id)) : isNodeActive(node.id);
                 return (
                   <g
                     key={node.id}

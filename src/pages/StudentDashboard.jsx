@@ -842,14 +842,13 @@ const StudentDashboard = () => {
 
       {/* 비속어 경고 모달 */}
       {isBanned && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(17,24,39,0.75)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 }}>
-          <div className="glass-card" style={{ background: 'white', padding: '36px', borderRadius: '18px', width: '92%', maxWidth: '400px', textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '12px' }}>🌳</div>
-            <h2 style={{ marginTop: 0, fontSize: '1.4rem' }}>잠깐, 그 말은 나무가 들으면 슬퍼</h2>
+        <div className="oops-back">
+          <div className="oops">
+            <h2>잠깐, 그 말은 나무가 들으면 슬퍼</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: 1.6, margin: '10px 0 24px' }}>
               화가 나거나 답답할 땐 그 마음을 다른 말로 얘기해 줄래?<br />예: "너무 짜증나", "억울해"
             </p>
-            <button className="btn btn-primary btn-lg" style={{ width: '100%' }} onClick={() => setIsBanned(false)}>다른 말로 얘기할게</button>
+            <button className="sheet-go" onClick={() => setIsBanned(false)}>다른 말로 얘기할게</button>
           </div>
         </div>
       )}
@@ -857,7 +856,7 @@ const StudentDashboard = () => {
       <div className="main-layout" style={{ background: 'transparent', padding: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'auto' }}>
         <div className="chat-shell">
           <TreeScene
-            state={isTyping ? 'think' : input.trim() ? 'listen' : 'idle'}
+            state={isBanned ? 'sad' : isTyping ? 'think' : input.trim() ? 'listen' : 'idle'}
             growth={monthCounts.length}
             stars={messages.filter(m => m.sender === 'user').length}
             avatar={avatar}
