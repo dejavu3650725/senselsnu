@@ -256,23 +256,23 @@ const TeacherDashboard = () => {
           )}
           {/* 🚨 긴급 알림(Red Alert) 배너 - 어떤 메뉴에서든 최상단 표시 */}
           {urgentAlerts.length > 0 && (
-            <div style={{ marginBottom: '20px', background: '#fff5f5', border: '2px solid #e53e3e', borderRadius: '16px', padding: '16px 20px', boxShadow: '0 4px 16px rgba(229, 62, 62, 0.25)', animation: 'pulse-ring 2s infinite' }}>
+            <div className="alert-box">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                <div style={{ fontWeight: 'bold', color: '#c53030', fontSize: '1.1rem' }}>
-                  🚨 긴급 알림 ({urgentAlerts.length}건) — 위기 신호가 감지되었습니다. 즉시 확인해주세요.
+                <div className="alert-head">
+                  <span className="alert-dot" aria-hidden="true" />긴급 알림 {urgentAlerts.length}건<span className="alert-say">위기 신호가 감지되었습니다. 바로 확인해 주세요.</span>
                 </div>
                 {typeof Notification !== 'undefined' && Notification.permission === 'default' && (
                   <button
                     onClick={() => Notification.requestPermission()}
                     style={{ padding: '6px 12px', borderRadius: '10px', border: '1px solid #e53e3e', background: 'white', color: '#c53030', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}
                   >
-                    🔔 브라우저 푸시 알림 켜기
+                    브라우저 알림 켜기
                   </button>
                 )}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {urgentAlerts.map((a, idx) => (
-                  <div key={`${a.studentId}-${idx}`} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'white', border: '1px solid #feb2b2', borderRadius: '12px', padding: '10px 14px', flexWrap: 'wrap' }}>
+                  <div key={`${a.studentId}-${idx}`} className="alert-row">
                     <span style={{ fontSize: '1.4rem' }}>{a.avatar || '👤'}</span>
                     <b style={{ color: '#2d3748' }}>{a.name}</b>
                     <span style={{ color: '#c53030', fontWeight: 600 }}>{a.reason}</span>
@@ -300,8 +300,8 @@ const TeacherDashboard = () => {
                   </div>
                 ))}
               </div>
-              <p style={{ margin: '10px 0 0 0', fontSize: '0.8rem', color: '#9c4221' }}>
-                💡 알림은 학생이 챗봇에게 한 말을 바탕으로 한 것으로, 사실 확인이 필요합니다. [확인·조치 기록]을 누르면 확인 시각과 메모가 학생 기록에 남아 이후 '알고 조치했다'는 근거가 됩니다. 중대 사안은 학교 절차(학교폭력 사안 처리, Wee클래스)를 따르세요.
+              <p className="alert-note">
+                알림은 학생이 챗봇에게 한 말을 바탕으로 한 것으로, 사실 확인이 필요합니다. [확인·조치 기록]을 누르면 확인 시각과 메모가 학생 기록에 남아 이후 '알고 조치했다'는 근거가 됩니다. 중대 사안은 학교 절차(학교폭력 사안 처리, Wee클래스)를 따르세요.
               </p>
             </div>
           )}
@@ -310,7 +310,7 @@ const TeacherDashboard = () => {
             <h1 className="dashboard-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               {(activeClass?.className || teacherProfile.className || '우리 반')}
               <span style={{ fontWeight: 500, color: 'var(--text-muted)', fontSize: '1rem' }}>관계망 · 정서 건강</span>
-              {activeClass?.isDemo && <span className="chip" style={{ color: '#6b46c1', background: '#faf5ff', borderColor: '#d6bcfa' }}>🎬 체험 학급</span>}
+              {activeClass?.isDemo && <span className="chip" style={{ color: '#6b46c1', background: '#faf5ff', borderColor: '#d6bcfa' }}>체험 학급</span>}
             </h1>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
               {new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })} · 학생 {studentsData.length}명
@@ -330,12 +330,12 @@ const TeacherDashboard = () => {
             if (doneCount === steps.length) return null;
             if (quickstartHidden) {
               return (
-                <button className="qs-pill" onClick={showQuickstart} title="시작하기 체크리스트 펼치기">🚀 시작하기 {doneCount}/{steps.length} <ChevronDown size={14} /></button>
+                <button className="qs-pill" onClick={showQuickstart} title="시작하기 체크리스트 펼치기">시작하기 {doneCount}/{steps.length} <ChevronDown size={14} /></button>
               );
             }
             return (
               <div className="quickstart slim">
-                <div className="qs-title">🚀 시작하기 <b>{doneCount}/{steps.length}</b></div>
+                <div className="qs-title">시작하기 <b>{doneCount}/{steps.length}</b></div>
                 <div className="qs-chips">
                   {steps.map((st, i) => (
                     <button key={st.key} className={`qs-chip ${st.done ? 'done' : ''}`} onClick={st.action} title={st.desc}>

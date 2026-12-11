@@ -919,3 +919,71 @@ body:has(.night) { background: #0f172a; background-image: none; }
 .chat-bubble { box-shadow: none; }
 .chat-send { box-shadow: none; }
 .chat-send:not(:disabled):hover { background: var(--primary-hover); }
+
+
+/* =====================================================================
+   교사 화면의 틀: 밤하늘이 ㄱ자로 감싸고, 그 안에 흰 종이 한 장
+   - 위쪽 띠와 왼쪽 메뉴가 한 덩어리 밤하늘이고, 일하는 자리는 밝은 종이다.
+   - 떠 있는 둥근 상자를 없애고 화면 끝까지 쓴다.
+   ===================================================================== */
+#root:has(.sidebar) { padding: 0; }
+.app-container:has(.sidebar) { max-width: none; border-radius: 0; box-shadow: none; background: var(--night); }
+.app-container:has(.sidebar) .topbar { height: 56px; padding: 0 20px 0 18px; border-radius: 0; background-color: transparent; }
+.app-container:has(.sidebar) .main-layout { background: transparent; border-radius: 0; }
+.app-container:has(.sidebar) .dashboard-content { background: #f5f7fb; border-radius: 20px 0 0 0; padding: 22px 28px 28px; }
+.topbar-title { font-size: 1rem; letter-spacing: -0.01em; }
+.topbar-brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+.topbar-chip { height: 32px; padding: 0 12px; border-radius: 9px; font-size: 0.8rem; }
+.topbar-iconbtn { width: 32px; height: 32px; border-radius: 9px; }
+
+/* 왼쪽 메뉴: 밤하늘 위의 글자. 고른 메뉴만 밝은 면으로 떠오른다. */
+.sidebar { background: transparent; border-right: none; padding: 6px 12px 14px; gap: 1px; }
+.sidebar .nav-section { color: rgba(203, 213, 225, 0.5); padding: 16px 12px 6px; }
+.sidebar .nav-section-btn:hover { color: #e2e8f0; }
+.sidebar .nav-section-count { background: rgba(255, 255, 255, 0.1); color: rgba(226, 232, 240, 0.7); }
+.sidebar .nav-item { color: #cbd5e1; font-weight: 500; border-radius: 10px; padding: 9px 12px; }
+.sidebar .nav-item svg { color: #7f8ea8; }
+.sidebar .nav-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.sidebar .nav-item.active { background: #fff; color: var(--night); font-weight: 700; }
+.sidebar .nav-item.active svg { color: var(--primary-color); }
+.sidebar .nav-item.active::before { display: none; }
+.sidebar .welcome-badge { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border-radius: 12px; }
+.sidebar .welcome-badge div div:last-child { color: rgba(203, 213, 225, 0.6) !important; }
+.sidebar .welcome-avatar { background: #ffd166; color: var(--night); }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); }
+
+/* 머리글 */
+.dashboard-title { font-size: 1.5rem; letter-spacing: -0.03em; }
+
+/* 긴급 알림: 번쩍이지 않고, 한 줄로 분명하게 */
+.alert-box { margin-bottom: 20px; background: #fff; border: 1px solid #f1b5b5; border-radius: 16px; overflow: hidden; }
+.alert-box > div:first-child { margin: 0 !important; padding: 12px 18px; background: #fdf1f1; border-bottom: 1px solid #f6d5d5; }
+.alert-box > div:nth-child(2) { padding: 12px 14px 0; }
+.alert-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; font-size: 1rem; color: #b42318; }
+.alert-dot { width: 9px; height: 9px; border-radius: 50%; background: #d92d20; box-shadow: 0 0 0 4px rgba(217, 45, 32, 0.16); }
+.alert-say { font-weight: 500; font-size: 0.88rem; color: #7a271a; }
+.alert-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 4px; }
+.alert-row + .alert-row { border-top: 1px solid #f3e3e3; }
+.alert-row input { border-color: var(--border) !important; background: #f8fafc; }
+.alert-note { margin: 0; padding: 10px 18px 14px; font-size: 0.78rem; line-height: 1.55; color: var(--text-muted); }
+
+/* 오늘 카드: 굵은 색 띠 대신 제목 앞의 작은 색 점 */
+.today-card { border-radius: 16px; padding: 16px 18px; gap: 8px; box-shadow: none; }
+.today-title::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--primary-color)); }
+.today-title svg { display: none; }
+.quickstart.slim, .qs-pill { background: #fff; border-color: var(--border); border-radius: 14px; }
+.glass-card { border-radius: 16px; }
+
+/* 바닥글: 다른 사이트에서 온 크림색을 걷어 낸다 */
+.portal-footer { background: #f5f7fb; border-top: 1px solid var(--border); padding: 14px 32px 16px; }
+#root:has(.sidebar) .portal-footer { background: var(--night); border-top: 1px solid rgba(226, 232, 240, 0.1); }
+#root:has(.sidebar) .footer-content { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; max-width: none; }
+#root:has(.sidebar) .footer-links { margin: 0; order: 2; }
+#root:has(.sidebar) .footer-link, #root:has(.sidebar) .footer-info p, #root:has(.sidebar) .footer-copyright p { color: #94a3b8; }
+#root:has(.sidebar) .footer-link.bold { color: #e8eefc; }
+#root:has(.sidebar) .footer-divider { color: rgba(226, 232, 240, 0.2); }
+
+@media (max-width: 900px) {
+  .app-container:has(.sidebar) .dashboard-content { padding: 16px; border-radius: 16px 0 0 0; }
+  .sidebar .welcome-badge { background: transparent; }
+}

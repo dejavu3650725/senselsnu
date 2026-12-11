@@ -8,6 +8,7 @@ import { ensureStudentSession } from '../utils/apiClient';
 
 // 별자리 나무: 별(아이) 스물세 개가 선으로 이어져 한 그루 나무가 된다.
 // 선생님에게는 별자리(관계)로, 아이에게는 나무(이야기 친구)로 보이는 SEN SEL의 표시.
+import { DEMO_CLASS_CODE, LEGACY_DEMO_CODES } from '../data/demoStudents';
 const STARS = [
   [200, 452, 3.2], [200, 398, 3.6], [199, 342, 4.2],
   [156, 306, 3.4], [116, 276, 3], [82, 238, 2.6],
@@ -95,9 +96,10 @@ const RoleSelection = () => {
     setIsVerifying(true); setError('');
     try {
       await ensureStudentSession(null);
-      let joinCode = code;
+      // 예전에 안내된 체험 학급 코드(2026ai)는 지금의 체험 학급으로 이어 준다.
+      let joinCode = LEGACY_DEMO_CODES.includes(code.toLowerCase()) ? DEMO_CLASS_CODE : code;
       let classSnap = await getDoc(doc(db, 'classes', joinCode));
-      if (!classSnap.exists() && code.toUpperCase() !== code) { joinCode = code.toUpperCase(); classSnap = await getDoc(doc(db, 'classes', joinCode)); }
+      if (!classSnap.exists() && joinCode === code && code.toUpperCase() !== code) { joinCode = code.toUpperCase(); classSnap = await getDoc(doc(db, 'classes', joinCode)); }
       let isValid = classSnap.exists();
       if (!isValid) {
         try {
