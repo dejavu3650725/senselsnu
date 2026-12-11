@@ -6,6 +6,41 @@ import { signInWithPopup } from 'firebase/auth';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { ensureStudentSession } from '../utils/apiClient';
 
+// 별자리 나무: 별(아이) 스물세 개가 선으로 이어져 한 그루 나무가 된다.
+// 선생님에게는 별자리(관계)로, 아이에게는 나무(이야기 친구)로 보이는 SEN SEL의 표시.
+const STARS = [
+  [200, 452, 3.2], [200, 398, 3.6], [199, 342, 4.2],
+  [156, 306, 3.4], [116, 276, 3], [82, 238, 2.6],
+  [246, 304, 3.6], [288, 270, 3.2], [322, 230, 2.6],
+  [200, 282, 5], [164, 232, 3.8], [238, 228, 4.2],
+  [128, 190, 3], [200, 186, 5.4], [272, 182, 3.2],
+  [98, 148, 2.4], [160, 136, 3.4], [240, 132, 3.8], [304, 140, 2.4],
+  [134, 92, 2.6], [200, 92, 4.4], [264, 86, 2.8], [200, 44, 3.2],
+];
+const LINKS = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 7], [7, 8], [2, 9],
+  [9, 10], [9, 11], [10, 12], [10, 13], [11, 13], [11, 14], [12, 15], [12, 16],
+  [13, 16], [13, 17], [14, 17], [14, 18], [16, 19], [16, 20], [17, 20], [17, 21], [20, 22],
+];
+const DUST = [[34, 60, 1], [70, 330, 0.9], [352, 70, 1.1], [372, 330, 0.8], [318, 410, 1], [52, 430, 0.8], [20, 200, 0.7], [384, 190, 0.9], [300, 30, 0.7], [96, 30, 0.8], [260, 440, 0.7], [140, 380, 0.6]];
+const GOLD = new Set([9, 13, 20, 2, 11]);
+
+// lit: 학급 코드를 한 글자 적을 때마다 아래에서부터 별이 하나씩 금빛으로 켜진다.
+const StarTree = ({ lit = 0 }) => (
+  <svg className="star-tree" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid meet">
+    {DUST.map(([x, y, r], i) => <circle key={`d${i}`} className="dust" cx={x} cy={y} r={r} style={{ '--i': i }} />)}
+    {LINKS.map(([a, b], i) => (
+      <line key={`l${i}`} className="link" pathLength="1" x1={STARS[a][0]} y1={STARS[a][1]} x2={STARS[b][0]} y2={STARS[b][1]} style={{ '--i': i }} />
+    ))}
+    {STARS.map(([x, y, r], i) => (
+      <g key={`s${i}`} className={`star${GOLD.has(i) ? ' gold' : ''}${i < lit ? ' lit' : ''}`} style={{ '--i': i }}>
+        <circle className="halo" cx={x} cy={y} r={r * 3.2} />
+        <circle className="core" cx={x} cy={y} r={r} />
+      </g>
+    ))}
+  </svg>
+);
+
 /**
  * 첫 화면 (/) — 선생님·학생이 같은 화면에서 바로 갈라진다.
  * 학생도 보는 화면이므로 관계망·분석·처방 같은 말은 쓰지 않는다. 브랜드(SEN SEL)는 크게.
@@ -87,48 +122,48 @@ const RoleSelection = () => {
   };
 
   return (
-    <div className="landing">
-      <div className="landing-bg" aria-hidden="true"><span /><span /><span /></div>
+    <div className="landing night">
+      <div className="night-sky" aria-hidden="true"><StarTree lit={classCodeInput.trim().length * 2} /></div>
 
-      <div className="landing-hero">
-        <div className="landing-logo"><Shield size={44} /></div>
-        <div className="landing-brand" translate="no">SEN SEL</div>
-        <p className="landing-sub">환영합니다! 어떤 역할로 접속하시겠어요?</p>
+      <header className="night-head">
+        <span className="night-mark"><Shield size={20} /></span>
+        <span className="night-word" translate="no">SEN SEL</span>
+      </header>
+
+      <div className="night-hero">
+        <h1 className="night-brand" translate="no"><span>SEN</span> <span>SEL</span></h1>
+        <p className="night-sub">환영합니다! 어떤 역할로 접속하시겠어요?</p>
       </div>
 
-      <div className="landing-cards">
-        <div className="glass-card role-card">
-          <div className="role-icon" style={{ background: 'var(--primary-light)' }}><BookOpen size={28} color="var(--primary-color)" /></div>
-          <div>
+      <div className="night-doors">
+        <div className="door">
+          <div className="door-top">
+            <span className="door-icon teacher"><BookOpen size={22} /></span>
             <h2>선생님</h2>
-            <p>학교 구글 계정으로 로그인해 학급을 만들고, 학생들에게 나눠 줄 학급 코드를 받으세요.</p>
           </div>
-          <div className="role-bottom">
-            <div className="role-tags"><span>가상 학급으로 바로 체험</span><span>1분 체험 안내</span></div>
-            <button className="role-btn teacher" onClick={startTeacher} disabled={isSigningIn}><LogIn size={18} /> {isSigningIn ? '로그인 중…' : '구글 계정으로 로그인'}</button>
-          </div>
+          <p>학교 구글 계정으로 로그인해 학급을 만들고, 학생들에게 나눠 줄 학급 코드를 받으세요.</p>
+          <div className="door-tags"><span>가상 학급으로 바로 체험</span><span>1분 체험 안내</span></div>
+          <button className="role-btn teacher" onClick={startTeacher} disabled={isSigningIn}><LogIn size={18} /> {isSigningIn ? '로그인 중…' : '구글 계정으로 로그인'}</button>
         </div>
 
-        <div className="glass-card role-card">
-          <div className="role-icon" style={{ background: 'rgba(56, 161, 105, 0.12)' }}><Users size={28} color="var(--success)" /></div>
-          <div>
+        <div className="door">
+          <div className="door-top">
+            <span className="door-icon student"><Users size={22} /></span>
             <h2>학생</h2>
-            <p>선생님이 알려준 학급 코드를 적으면 바로 나무와 이야기할 수 있어. 따로 가입하지 않아도 돼.</p>
           </div>
-          <div className="role-bottom">
-            <input
-              className="code-input"
-              type="text"
-              value={classCodeInput}
-              onChange={e => { setClassCodeInput(e.target.value); setError(''); }}
-              placeholder="학급 코드 입력"
-              aria-label="학급 코드"
-              maxLength={12}
-              onKeyDown={e => e.key === 'Enter' && handleStudentJoin()}
-            />
-            {error && <div className="code-error">{error}</div>}
-            <button className="role-btn student" onClick={handleStudentJoin} disabled={isVerifying}>🌳 {isVerifying ? '확인 중…' : '나무에게 가기'}</button>
-          </div>
+          <p>선생님이 알려준 학급 코드를 적으면 바로 나무와 이야기할 수 있어. 따로 가입하지 않아도 돼.</p>
+          <input
+            className="code-input"
+            type="text"
+            value={classCodeInput}
+            onChange={e => { setClassCodeInput(e.target.value); setError(''); }}
+            placeholder="학급 코드 입력"
+            aria-label="학급 코드"
+            maxLength={12}
+            onKeyDown={e => e.key === 'Enter' && handleStudentJoin()}
+          />
+          {error && <div className="code-error">{error}</div>}
+          <button className="role-btn student" onClick={handleStudentJoin} disabled={isVerifying}>{isVerifying ? '확인 중…' : '나무에게 가기'}</button>
         </div>
       </div>
 
@@ -151,10 +186,10 @@ const RoleSelection = () => {
         </div>
       )}
 
-      <div className="landing-steps">
-        <div className="landing-step"><b>🙂 어떤 이야기든 괜찮아</b>정답은 없어. 나무는 네 말을 듣고, 궁금한 걸 하나씩만 물어봐.</div>
-        <div className="landing-step"><b>🤖 나무는 사람이 아니야</b>AI 친구야. 네가 한 이야기를 그대로 저장하지 않고, 이름이나 전화번호 같은 건 묻지 않아.</div>
-        <div className="landing-step"><b>🫶 힘든 일이 있으면</b>혼자 끙끙대지 않아도 돼. 많이 힘든 일은 선생님이나 어른이 함께 도와줄 수 있어.</div>
+      <div className="night-notes">
+        <div><b>어떤 이야기든 괜찮아</b>정답은 없어. 나무는 네 말을 듣고, 궁금한 걸 하나씩만 물어봐.</div>
+        <div><b>나무는 사람이 아니야</b>AI 친구야. 네가 한 이야기를 그대로 저장하지 않고, 이름이나 전화번호 같은 건 묻지 않아.</div>
+        <div><b>힘든 일이 있으면</b>혼자 끙끙대지 않아도 돼. 많이 힘든 일은 선생님이나 어른이 함께 도와줄 수 있어.</div>
       </div>
     </div>
   );

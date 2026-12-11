@@ -752,3 +752,98 @@ input:focus, textarea:focus, select:focus { border-color: var(--primary-color) !
 .nav-section-btn:hover { color: var(--text-muted); }
 .nav-section-count { margin-left: auto; font-size: 0.66rem; font-weight: 700; color: var(--text-faint); background: #eef1f6; border-radius: 999px; padding: 0 6px; }
 .wb-summary { font-size: 0.76rem; color: var(--text-muted); }
+
+/* =====================================================================
+   첫 화면: 밤하늘의 별자리 나무
+   - 대시보드의 별자리(관계)와 학생 화면의 나무를 한 그림으로 잇는다.
+   - 색은 대시보드 관계망의 밤하늘(#0f172a)과 별색(파랑·금색)을 그대로 쓴다.
+   ===================================================================== */
+.night {
+  --sky: #0f172a; --ink: #e8eefc; --dim: #94a3b8; --star: #9cc3ff; --gold: #ffd166;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 0.8fr) minmax(360px, 1fr); grid-template-rows: auto 1fr auto;
+  column-gap: clamp(24px, 4vw, 64px); align-items: start; justify-content: stretch;
+  min-height: calc(100vh - 36px); width: 100%; gap: 0; padding: clamp(20px, 3vw, 36px) clamp(22px, 4vw, 56px) clamp(22px, 3vw, 34px);
+  background: radial-gradient(820px 600px at 42% 44%, #1b2a55 0%, transparent 62%), var(--sky);
+  color: var(--ink); border-radius: var(--radius-lg); word-break: keep-all; text-align: left;
+}
+.night > * { position: relative; z-index: 1; }
+.night-sky { position: absolute; z-index: 0; top: clamp(56px, 9vh, 90px); bottom: clamp(120px, 19vh, 170px); left: 25%; width: 34%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.star-tree { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+@keyframes link-draw { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes star-on { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }
+.star-tree .link { stroke: rgba(156, 195, 255, 0.42); stroke-width: 1; stroke-linecap: round; stroke-dasharray: 1; animation: link-draw 0.9s ease-out both; animation-delay: calc(0.9s + var(--i) * 70ms); }
+.star-tree .star { transform-box: fill-box; transform-origin: center; animation: star-on 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.15s + var(--i) * 45ms); }
+.star-tree .core { fill: var(--star); animation: twinkle 4.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); }
+.star-tree .halo { fill: var(--star); opacity: 0.1; }
+.star-tree .gold .core, .star-tree .gold .halo { fill: var(--gold); }
+.star-tree .core, .star-tree .halo { transition: fill 0.5s ease, opacity 0.5s ease; }
+.star-tree .lit .core, .star-tree .lit .halo { fill: var(--gold); }
+.star-tree .lit .halo { opacity: 0.26; }
+.star-tree .dust { fill: #cbd5e1; opacity: 0.5; animation: twinkle 6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.5s); }
+
+.night-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.night-mark { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-color); color: #fff; }
+.night-word { font-weight: 800; font-size: 1.02rem; letter-spacing: 0.02em; }
+
+.night-hero { grid-column: 1; grid-row: 2; align-self: end; padding-bottom: clamp(8px, 3vh, 36px); animation: fadeUp 0.7s ease 0.2s both; }
+.night-brand { margin: 0; color: #fff; font-weight: 900; font-size: clamp(3.2rem, 7.4vw, 7.4rem); line-height: 0.9; letter-spacing: -0.055em; }
+.night-brand span { display: block; }
+.night-sub { margin: 18px 0 0; max-width: 13em; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.55; color: var(--dim); }
+
+.night-doors { grid-column: 3; grid-row: 2; align-self: center; display: grid; gap: 14px; animation: fadeUp 0.7s ease 0.35s both; }
+.door { display: flex; flex-direction: column; gap: 12px; padding: 22px 22px 20px; background: #fff; color: var(--text-main); border-radius: 18px; }
+.door-top { display: flex; align-items: center; gap: 12px; }
+.door-top h2 { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.door-icon { width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.door-icon.teacher { background: var(--primary-light); color: var(--primary-color); }
+.door-icon.student { background: rgba(56, 161, 105, 0.12); color: var(--success); }
+.door p { margin: 0; color: var(--text-muted); font-size: 0.94rem; line-height: 1.6; }
+.door-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.door-tags span { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); background: var(--surface-3); border-radius: 999px; padding: 3px 10px; }
+.night .role-btn { border-radius: 12px; box-shadow: none; }
+.night .role-btn.teacher { background: var(--primary-color); }
+.night .role-btn.teacher:hover { background: var(--primary-hover); filter: none; }
+.night .role-btn.student { background: #2f8f5b; }
+.night .role-btn.student:hover { background: #277a4d; filter: none; }
+.night .code-input { border-radius: 12px; }
+
+.night-notes { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(18px, 3vw, 40px); margin-top: clamp(18px, 3vh, 30px); padding-top: 18px; border-top: 1px solid rgba(226, 232, 240, 0.16); animation: fadeUp 0.7s ease 0.5s both; }
+.night-notes div { font-size: 0.88rem; line-height: 1.6; color: var(--dim); }
+.night-notes b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 0.95rem; }
+
+/* 첫 화면에서는 밤하늘이 화면 끝까지 닿고, 바닥글도 같은 하늘 위에 놓인다 */
+body:has(.night) { background: #0f172a; background-image: none; }
+#root:has(.night) { padding: 0; height: auto; min-height: 100vh; align-items: stretch; }
+#root:has(.night) .night { min-height: 100vh; border-radius: 0; padding-bottom: 18px; }
+#root:has(.night) .portal-footer { background: #0f172a; border-top: 1px solid rgba(226, 232, 240, 0.12); padding: 14px 32px 18px; }
+#root:has(.night) .footer-content { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; max-width: none; padding: 0 clamp(0px, 2vw, 24px); }
+#root:has(.night) .footer-links { margin: 0; order: 2; }
+#root:has(.night) .footer-link, #root:has(.night) .footer-info p, #root:has(.night) .footer-copyright p { color: #94a3b8; }
+#root:has(.night) .footer-link.bold { color: #e8eefc; }
+#root:has(.night) .footer-divider { color: rgba(226, 232, 240, 0.2); }
+@media (min-width: 901px) and (max-height: 780px) {
+  .door { padding: 16px 18px; gap: 9px; }
+  .door p { font-size: 0.88rem; line-height: 1.5; }
+  .door-tags { display: none; }
+  .night .role-btn { padding: 11px; }
+  .night .code-input { padding: 9px 12px; font-size: 1.15rem; }
+  .night-notes { margin-top: 12px; padding-top: 12px; }
+  .night-notes div { font-size: 0.82rem; line-height: 1.5; }
+}
+@media (max-width: 900px) {
+  .night { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 22px; min-height: 0; }
+  .night-sky { position: relative; top: auto; bottom: auto; left: auto; width: 100%; height: 300px; order: 1; margin: -6px 0 -18px; }
+  .star-tree { height: 100%; }
+  .night-head { order: 0; }
+  .night-hero { order: 2; padding-bottom: 0; }
+  .night-brand span { display: inline; }
+  .night-sub { max-width: none; }
+  .night-brand { font-size: clamp(3rem, 17vw, 5rem); }
+  .night-doors { order: 3; }
+  .night-notes { order: 4; grid-template-columns: 1fr; gap: 14px; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-tree .link, .star-tree .star, .star-tree .core, .star-tree .dust, .night-hero, .night-doors, .night-notes { animation: none; }
+}
