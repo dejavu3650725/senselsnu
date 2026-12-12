@@ -80,7 +80,7 @@ const FamilyLetter = () => {
           {letter.kind === 'ai' ? (
             <>
               <p style={{ fontSize: '0.95rem', color: '#334155' }}>{letter.aiLevel.intro}</p>
-              <h2>다섯 가지 핵심 가치 — 가정에서 이렇게</h2>
+              <h2>다섯 가지 핵심 가치: 가정에서 이렇게</h2>
               {letter.aiGuides.map((g, i) => (
                 <div key={i} style={{ border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 14px', marginBottom: '8px', breakInside: 'avoid' }}>
                   <div style={{ fontWeight: 800, color: 'var(--primary-color)' }}>{['주도성', '합목적성', '포용성', '안전성', '투명성'][i]} · {g.title}</div>

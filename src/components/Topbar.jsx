@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Copy, Check, LogOut, RefreshCw, FileSignature, Sparkles, UserPlus } from 'lucide-react';
+import { Shield, Copy, Check, LogOut, RefreshCw, FileSignature, Star as Sparkles, UserPlus } from 'lucide-react';
 
 /**
  * 교사용 상단바

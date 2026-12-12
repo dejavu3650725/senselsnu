@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import CurriculumEvidence from './CurriculumEvidence';
-import { LayoutGrid, Save, Shuffle, RotateCcw, X, Plus, Minus, Printer, Sparkles, Layers, CheckCircle2, AlertCircle, MinusCircle, ChevronDown, ChevronUp, Loader } from 'lucide-react';
+import { LayoutGrid, Save, Shuffle, RotateCcw, X, Plus, Minus, Printer, Star as Sparkles, Layers, CheckCircle2, AlertCircle, MinusCircle, ChevronDown, ChevronUp, Loader } from 'lucide-react';
 import { db } from '../firebase';
 import { apiPost } from '../utils/apiClient';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -601,7 +601,7 @@ const SeatingChart = ({ studentsData, classCode, classLabel, teacherProfile }) =
       {isGroupMode && (
         <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '16px', padding: '12px 16px', background: '#f1f8f4', border: '2px solid #3fae6a', borderRadius: '12px' }}>
           <span style={{ fontWeight: 'bold', color: '#1f6b43', fontSize: '0.95rem' }}>
-            모둠 지정 모드 — 묶을 자리를 클릭하세요 ({pendingSeats.length}개 선택됨)
+            모둠 지정 모드: 묶을 자리를 클릭하세요 ({pendingSeats.length}개 선택됨)
           </span>
           <button
             onClick={handleCreateGroup}
@@ -791,7 +791,7 @@ const SeatingChart = ({ studentsData, classCode, classLabel, teacherProfile }) =
 
           {selectedStudentId && (
             <div className="no-print" style={{ marginTop: '12px', textAlign: 'center', color: 'var(--primary-color)', fontWeight: 'bold', fontSize: '0.9rem' }}>
-              '{studentById(selectedStudentId)?.realName}' 선택됨 — 배치할 좌석을 클릭하세요 (다시 클릭하면 선택 해제)
+              '{studentById(selectedStudentId)?.realName}' 선택됨. 배치할 좌석을 클릭하세요 (다시 클릭하면 선택 해제)
             </div>
           )}
         </>

@@ -93,7 +93,7 @@ const CounselLog = ({ studentsData = [], teacherProfile, classLabel }) => {
         <div className="vh-ic"><NotebookPen size={26} color="var(--primary-color)" /></div>
         <div>
           <h2 style={{ margin: 0, color: '#0b1224', fontSize: '1.7rem' }}>기록</h2>
-          <div style={{ color: '#5b6678', fontSize: '0.9rem' }}>상담·조치 기록 초안 — 위기 알림·확인 메모·맞춤 지도·연습 기록을 상담 일지 형식으로</div>
+          <div style={{ color: '#5b6678', fontSize: '0.9rem' }}>상담·조치 기록 초안: 위기 알림·확인 메모·맞춤 지도·연습 기록을 상담 일지 형식으로</div>
         </div>
         <button className="btn btn-secondary" style={{ marginLeft: 'auto' }} disabled={busy || !results.length} onClick={downloadAll}><FileDown size={16} /> {busy ? '만드는 중…' : `기록 있는 학생 전체 (.docx, ${withRecords.length}명)`}</button>
       </div>

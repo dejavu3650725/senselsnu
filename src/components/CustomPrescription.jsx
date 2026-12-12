@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { HeartPulse, Sparkles, Loader, RefreshCw, ChevronDown, ChevronUp, Users, ShieldAlert, Target, ClipboardCheck, MessageCircle, Share2, Copy, Check, Download, X, AlertTriangle } from 'lucide-react';
+import { HeartPulse, Star as Sparkles, Loader, RefreshCw, ChevronDown, ChevronUp, Users, ShieldAlert, Target, ClipboardCheck, MessageCircle, Share2, Copy, Check, Download, X, AlertTriangle } from 'lucide-react';
 import { db } from '../firebase';
 import { apiPost } from '../utils/apiClient';
 import { doc, setDoc } from 'firebase/firestore';

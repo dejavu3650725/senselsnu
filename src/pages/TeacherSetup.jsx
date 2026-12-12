@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, Plus, LogIn, Trash2, MessageCircle, HeartHandshake, Sparkles, Pencil } from 'lucide-react';
+import { Shield, Plus, LogIn, Trash2, MessageCircle, HeartHandshake, Star as Sparkles, Pencil } from 'lucide-react';
 import { db, auth } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import {

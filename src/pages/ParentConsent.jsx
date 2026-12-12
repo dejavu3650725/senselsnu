@@ -116,7 +116,7 @@ const ParentConsent = () => {
             </p>
             {pl && (
               <p style={{ fontSize: '0.92rem', color: '#334155' }}>
-                <b>가정에서는 이렇게 함께해 주세요 — “{pl.slogan}”</b> {pl.points.slice(0, 3).map(p => p.title).join(' ')} (서울시교육청 「{GUIDE.meta.title}」 학부모용)
+                <b>가정에서는 이렇게 함께해 주세요. “{pl.slogan}”</b> {pl.points.slice(0, 3).map(p => p.title).join(' ')} (서울시교육청 「{GUIDE.meta.title}」 학부모용)
               </p>
             )}
 

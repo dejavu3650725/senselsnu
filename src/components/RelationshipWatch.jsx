@@ -70,7 +70,7 @@ const RelationshipWatch = ({ studentsData = [], teacherProfile }) => {
           <span className="rw-stat blue">외로움 <b>{a.lonely.length}</b></span>
         </div>
       </div>
-      <div className="rw-notice"><Info size={14} /> 모두 <b>학생이 챗봇에게 말한 내용</b>입니다. 센셀은 사실을 판정하지 않습니다 — 교차 정보를 보고 직접 확인해 주세요.</div>
+      <div className="rw-notice"><Info size={14} /> 모두 <b>학생이 챗봇에게 말한 내용</b>입니다. 센셀은 사실을 판정하지 않습니다. 교차 정보를 보고 직접 확인해 주세요.</div>
       <CurriculumEvidence activity="conflictHandling" teacherProfile={teacherProfile} seoulAreas={['대인관계']} compact />
 
       <Sec icon={<AlertTriangle size={17} color="#c8601a" />} title="갈등 보고" count={a.edges.length} sub="상호 갈등은 중재 대화 우선, 일방 보고는 교차 정보로 판단">
@@ -99,7 +99,7 @@ const RelationshipWatch = ({ studentsData = [], teacherProfile }) => {
         )}
       </Sec>
 
-      <Sec icon={<Repeat size={17} color="#7a5a14" />} title="반복 호소" count={a.repeated.length} sub="같은 친구 3회 이상 — 판단 보류, 보고 학생에게 '네가 바라는 건?'">
+      <Sec icon={<Repeat size={17} color="#7a5a14" />} title="반복 호소" count={a.repeated.length} sub="같은 친구 3회 이상: 판단 보류, 보고 학생에게 '네가 바라는 건?'">
         {a.repeated.length === 0 ? <p className="rw-empty">반복 호소가 없습니다.</p> : (
           <div className="rw-chips">
             {a.repeated.map((r, i) => <div key={i} className="rw-chip yellow"><Name s={r.from} /><span className="rw-arrow">→</span><Name s={r.to} /><b>{r.n}회</b></div>)}
@@ -107,7 +107,7 @@ const RelationshipWatch = ({ studentsData = [], teacherProfile }) => {
         )}
       </Sec>
 
-      <Sec icon={<UserX size={17} color="#6d55c9" />} title="관계망 미연결" count={a.isolated.length} unit="명" sub="지목한 적도 받은 적도 없음 — 참여 여부부터 확인">
+      <Sec icon={<UserX size={17} color="#6d55c9" />} title="관계망 미연결" count={a.isolated.length} unit="명" sub="지목한 적도 받은 적도 없음. 참여 여부부터 확인">
         {a.isolated.length === 0 ? <p className="rw-empty">모든 학생이 관계망에 연결되어 있습니다 </p> : (
           <div className="rw-chips">
             {a.isolated.map(s => <div key={s.id} className="rw-chip purple"><Name s={s} /><span className="rw-meta">기분 {s.mood || '?'} · 대화 {(s.sessionDates || []).length || ((s.messages || []).length ? 1 : 0)}일</span></div>)}

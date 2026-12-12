@@ -219,7 +219,7 @@ const ChatbotSettingsModal = ({ onClose, onSaved }) => {
 
           {/* 학교 절차: 학운위 심의 → 보호자 동의서 */}
           <div style={{ border: `2px solid ${config.committeeApproved && config.consentCollected ? '#bfe0cb' : '#e6eaf1'}`, borderRadius: '14px', padding: '14px 16px', background: config.committeeApproved && config.consentCollected ? '#f1f8f4' : '#f8fafc' }}>
-            <div style={{ fontWeight: 'bold', color: '#0b1224', fontSize: '0.95rem', marginBottom: '6px' }}>🏫 학교 절차 {config.committeeApproved && config.consentCollected ? '(완료)' : ''}</div>
+            <div style={{ fontWeight: 'bold', color: '#0b1224', fontSize: '0.95rem', marginBottom: '6px' }}>학교 절차 {config.committeeApproved && config.consentCollected ? '(완료)' : ''}</div>
             <div style={{ fontSize: '0.8rem', color: '#5b6678', lineHeight: 1.55, marginBottom: '8px' }}>
               현재 운영 방식: <b>학교운영위원회 심의 → 보호자 안내문·동의서 배부·수합 → 운영</b>. 별도 인증이나 등록 없이 이 두 단계면 학급에서 운영할 수 있습니다. 동의서는 [보호자 안내문]에서 인쇄합니다.
             </div>
@@ -234,13 +234,13 @@ const ChatbotSettingsModal = ({ onClose, onSaved }) => {
           </div>
 
           <div style={{ border: '1px solid #d7ebde', background: '#f1f8f4', borderRadius: '14px', padding: '12px 14px', fontSize: '0.84rem', color: '#1f6b43', lineHeight: 1.55 }}>
-            🔒 <b>대화 원문은 저장하지 않습니다.</b> 학생이 나무와 나눈 말은 어디에도 남지 않고, 지목·갈등·외로움·기분·기술 신호만 기록됩니다. 위기 알림(5개 중대 범주)이 뜬 대화의 전후 발화만 아동 보호 목적으로 담임에게 표시됩니다. 이 설정은 바꿀 수 없습니다.
+            <b>대화 원문은 저장하지 않습니다.</b> 학생이 나무와 나눈 말은 어디에도 남지 않고, 지목·갈등·외로움·기분·기술 신호만 기록됩니다. 위기 알림(5개 중대 범주)이 뜬 대화의 전후 발화만 아동 보호 목적으로 담임에게 표시됩니다. 이 설정은 바꿀 수 없습니다.
           </div>
 
           {/* 고급: 직접 지침 (구버전 P-TISER) */}
           <div style={{ border: '1px solid #e6eaf1', borderRadius: '12px', overflow: 'hidden' }}>
             <button onClick={() => setShowAdvanced(v => !v)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: '#f8fafc', border: 'none', cursor: 'pointer', color: '#5b6678', fontSize: '0.85rem', textAlign: 'left' }}>
-              {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />} 고급: 직접 지침 쓰기 (선택 — 비워 두어도 됩니다)
+              {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />} 고급: 직접 지침 쓰기 (선택: 비워 두어도 됩니다)
             </button>
             {showAdvanced && (
               <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>

@@ -224,7 +224,7 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
     const color = male ? '#2b6cb0' : '#b83280';
     return (
       <button onClick={onClick} className="sm-g" style={{ padding: size === 'sm' ? '3px 9px' : '8px 14px', fontSize: size === 'sm' ? '0.78rem' : '0.9rem', border: `1.5px solid ${active ? color : '#e6eaf1'}`, background: active ? (male ? '#f0f5fd' : '#fdf2f6') : '#fff', color: active ? color : '#94a0b3' }}>
-        {male ? '👦 남' : '👧 여'}
+        {male ? '남' : '여'}
       </button>
     );
   };
@@ -244,8 +244,8 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
         <div style={{ flex: 1, minWidth: '220px', fontSize: '0.86rem', color: '#334155', lineHeight: 1.5 }}>
           <b style={{ color: pinRequired ? '#2f855a' : '#0b1224' }}>학생 PIN {pinRequired ? '켜짐' : '꺼짐'}</b>
           {pinRequired
-            ? ' — 친구 이름만으로는 들어갈 수 없어요. 자기 크롬북으로 들어온 적 있는 학생은 PIN 없이 이어집니다.'
-            : ' — 지금은 이름만 알면 들어올 수 있어요. 켜면 학생마다 4자리 PIN이 생깁니다.'}
+            ? ': 친구 이름만으로는 들어갈 수 없어요. 자기 크롬북으로 들어온 적 있는 학생은 PIN 없이 이어집니다.'
+            : ': 지금은 이름만 알면 들어올 수 있어요. 켜면 학생마다 4자리 PIN이 생깁니다.'}
         </div>
         {pinRequired && (
           <>
@@ -305,7 +305,7 @@ const StudentManagement = ({ studentsData, classCode, pinRequired = false, onTog
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
           <div style={{ background: 'white', padding: '32px', borderRadius: '18px', width: '90%', maxWidth: '480px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <h3 style={{ margin: 0, color: 'var(--text-main)', fontSize: '1.4rem' }}>📋 명단 일괄 등록</h3>
+              <h3 style={{ margin: 0, color: 'var(--text-main)', fontSize: '1.4rem' }}>명단 일괄 등록</h3>
               <button onClick={() => setIsBulkOpen(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#94a0b3' }}>
                 <X size={24} />
               </button>

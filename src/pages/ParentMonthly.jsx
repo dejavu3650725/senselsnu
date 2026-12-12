@@ -91,9 +91,9 @@ const ParentMonthly = () => {
               </div>
             ) : <p style={{ color: '#6b7280' }}>이 기간에는 기록된 연습이 아직 적습니다. 다음 소식을 기다려 주세요.</p>}
 
-            <h2>이번 주 친절 미션 — 집에서도 한 번</h2>
+            <h2>이번 주 친절 미션: 집에서도 한 번</h2>
             <div style={{ background: '#fbf7ea', border: '1px solid #eedfb0', borderRadius: '12px', padding: '12px 14px' }}>
-              <div style={{ fontWeight: 800 }}>🎯 {mission.text}</div>
+              <div style={{ fontWeight: 800 }}>{mission.text}</div>
               <div style={{ fontSize: '0.85rem', color: '#6b4e12', marginTop: '4px' }}>{mission.why} 아이가 학교에서 이 미션을 하고 있어요. 집에서는 "이번 주 미션 해봤어?" 한 번만 물어봐 주세요.</div>
             </div>
 
